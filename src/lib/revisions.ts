@@ -69,9 +69,9 @@ export const MANIFEST_FILE = "manifest.json"
 export const revisionFolder = (scriptId: string, revision: number) =>
 	`${scriptId}/${String(revision).padStart(9, "0")}`
 const MANIFEST_KEYS = ["queueable", "goals", "settings", "finish_grace_minutes", "auto_forward"]
-const MAX_MANIFEST_BYTES = 64 * 1024
+const MAX_MANIFEST_BYTES = 512 * 1024
 const MAX_GOALS = 16
-const MAX_FIELDS = 200
+const MAX_FIELDS = 1000
 const GOAL_ID = /^[a-z][a-z0-9_]{0,31}$/
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -124,7 +124,7 @@ export async function readManifest(files: File[]) {
 	const modules = files.filter((f) => f !== file)
 	if (!file) return { modules, manifest: null, problem: null }
 	if (file.size > MAX_MANIFEST_BYTES)
-		return { modules, manifest: null, problem: `${MANIFEST_FILE} is larger than 64 KiB.` }
+		return { modules, manifest: null, problem: `${MANIFEST_FILE} is larger than 512 KiB.` }
 	let manifest: Json
 	try {
 		manifest = JSON.parse(await file.text())

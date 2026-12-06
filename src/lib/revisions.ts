@@ -83,30 +83,30 @@ const GOAL_ID = /^[a-z][a-z0-9_]{0,31}$/
 const MAX_ANNOUNCED_DROPS = 500
 const MAX_ITEM_ID = 2147483647
 const SKILLS = [
-	"Attack",
-	"Defence",
-	"Strength",
-	"Hitpoints",
-	"Ranged",
-	"Prayer",
-	"Magic",
-	"Cooking",
-	"Woodcutting",
-	"Fletching",
-	"Fishing",
-	"Firemaking",
-	"Crafting",
-	"Smithing",
-	"Mining",
-	"Herblore",
-	"Agility",
-	"Thieving",
-	"Slayer",
-	"Farming",
-	"Runecraft",
-	"Hunter",
-	"Construction",
-	"Sailing"
+	"attack",
+	"defence",
+	"strength",
+	"hitpoints",
+	"ranged",
+	"prayer",
+	"magic",
+	"cooking",
+	"woodcutting",
+	"fletching",
+	"fishing",
+	"firemaking",
+	"crafting",
+	"smithing",
+	"mining",
+	"herblore",
+	"agility",
+	"thieving",
+	"slayer",
+	"farming",
+	"runecraft",
+	"hunter",
+	"construction",
+	"sailing"
 ]
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -138,9 +138,10 @@ function announcementsProblem(announcements: unknown) {
 	const { skills, drops } = announcements
 	if (skills !== undefined) {
 		if (!Array.isArray(skills)) return "announcements.skills must be a list."
-		const bad = skills.find((skill) => typeof skill !== "string" || !SKILLS.includes(skill))
+		const bad = skills.find((skill) => typeof skill !== "string" || !SKILLS.includes(skill.toLowerCase()))
 		if (bad !== undefined) return `announcements.skills: "${String(bad)}" isn't a skill name.`
-		if (hasDuplicates(skills)) return "announcements.skills lists a skill twice."
+		if (hasDuplicates(skills.map((skill: string) => skill.toLowerCase())))
+			return "announcements.skills lists a skill twice."
 	}
 	if (drops !== undefined) {
 		if (!Array.isArray(drops)) return "announcements.drops must be a list."

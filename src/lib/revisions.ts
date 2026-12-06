@@ -68,11 +68,46 @@ export const MANIFEST_FILE = "manifest.json"
 
 export const revisionFolder = (scriptId: string, revision: number) =>
 	`${scriptId}/${String(revision).padStart(9, "0")}`
-const MANIFEST_KEYS = ["queueable", "goals", "settings", "finish_grace_minutes", "auto_forward"]
+const MANIFEST_KEYS = [
+	"queueable",
+	"goals",
+	"settings",
+	"finish_grace_minutes",
+	"auto_forward",
+	"announcements"
+]
 const MAX_MANIFEST_BYTES = 512 * 1024
 const MAX_GOALS = 16
 const MAX_FIELDS = 1000
 const GOAL_ID = /^[a-z][a-z0-9_]{0,31}$/
+const MAX_ANNOUNCED_DROPS = 500
+const MAX_ITEM_ID = 2147483647
+const SKILLS = [
+	"Attack",
+	"Defence",
+	"Strength",
+	"Hitpoints",
+	"Ranged",
+	"Prayer",
+	"Magic",
+	"Cooking",
+	"Woodcutting",
+	"Fletching",
+	"Fishing",
+	"Firemaking",
+	"Crafting",
+	"Smithing",
+	"Mining",
+	"Herblore",
+	"Agility",
+	"Thieving",
+	"Slayer",
+	"Farming",
+	"Runecraft",
+	"Hunter",
+	"Construction",
+	"Sailing"
+]
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
 	typeof value === "object" && value !== null && !Array.isArray(value)
@@ -90,6 +125,30 @@ function goalsProblem(goals: unknown) {
 			return `goal ${id} needs a label of 1 to 64 characters.`
 		if (ids.has(id)) return `goal ${id} is listed twice.`
 		ids.add(id)
+	}
+	return null
+}
+
+const hasDuplicates = (list: unknown[]) => new Set(list).size !== list.length
+
+function announcementsProblem(announcements: unknown) {
+	if (!isObject(announcements)) return "announcements must be an object."
+	const unknown = Object.keys(announcements).find((key) => key !== "skills" && key !== "drops")
+	if (unknown) return `unknown key "announcements.${unknown}".`
+	const { skills, drops } = announcements
+	if (skills !== undefined) {
+		if (!Array.isArray(skills)) return "announcements.skills must be a list."
+		const bad = skills.find((skill) => typeof skill !== "string" || !SKILLS.includes(skill))
+		if (bad !== undefined) return `announcements.skills: "${String(bad)}" isn't a skill name.`
+		if (hasDuplicates(skills)) return "announcements.skills lists a skill twice."
+	}
+	if (drops !== undefined) {
+		if (!Array.isArray(drops)) return "announcements.drops must be a list."
+		if (drops.length > MAX_ANNOUNCED_DROPS)
+			return `announcements.drops has more than ${MAX_ANNOUNCED_DROPS} items.`
+		if (!drops.every((id) => Number.isInteger(id) && id >= 1 && id <= MAX_ITEM_ID))
+			return "announcements.drops holds item ids, whole numbers from 1."
+		if (hasDuplicates(drops)) return "announcements.drops lists an item twice."
 	}
 	return null
 }
@@ -115,7 +174,8 @@ export function manifestProblem(manifest: unknown) {
 				: grace !== undefined && !(Number.isInteger(grace) && Number(grace) >= 1 && Number(grace) <= 120)
 					? "finish_grace_minutes must be a whole number from 1 to 120."
 					: (("goals" in manifest ? goalsProblem(manifest.goals) : null) ??
-						("settings" in manifest ? settingsProblem(manifest.settings) : null))
+						("settings" in manifest ? settingsProblem(manifest.settings) : null) ??
+						("announcements" in manifest ? announcementsProblem(manifest.announcements) : null))
 	return problem && `${MANIFEST_FILE}: ${problem}`
 }
 

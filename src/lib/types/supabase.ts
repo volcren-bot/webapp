@@ -1727,10 +1727,19 @@ export type Database = {
 	stats: {
 		Tables: {
 			achievement_levels: {
-				Row: { min_level: number; skill: string }
+				Row: {
+					min_level: number
+					skill: string
+				}
 				ComputedFields: never
-				Insert: { min_level?: number; skill: string }
-				Update: { min_level?: number; skill?: string }
+				Insert: {
+					min_level?: number
+					skill: string
+				}
+				Update: {
+					min_level?: number
+					skill?: string
+				}
 				Relationships: []
 			}
 			achievements: {
@@ -1780,10 +1789,22 @@ export type Database = {
 				Relationships: []
 			}
 			config: {
-				Row: { achievement_min_drop_value: number; achievements_per_hour: number; id: boolean }
+				Row: {
+					achievement_min_drop_value: number
+					achievements_per_hour: number
+					id: boolean
+				}
 				ComputedFields: never
-				Insert: { achievement_min_drop_value?: number; achievements_per_hour?: number; id?: boolean }
-				Update: { achievement_min_drop_value?: number; achievements_per_hour?: number; id?: boolean }
+				Insert: {
+					achievement_min_drop_value?: number
+					achievements_per_hour?: number
+					id?: boolean
+				}
+				Update: {
+					achievement_min_drop_value?: number
+					achievements_per_hour?: number
+					id?: boolean
+				}
 				Relationships: []
 			}
 			limits: {
@@ -1954,6 +1975,7 @@ export type Database = {
 			}
 		}
 		Functions: {
+			can_manage: { Args: { script_id: string }; Returns: boolean }
 			claim_achievement: {
 				Args: {
 					p_item?: number
@@ -1972,7 +1994,6 @@ export type Database = {
 					user_discord: string
 				}[]
 			}
-			can_manage: { Args: { script_id: string }; Returns: boolean }
 			get_level: { Args: { experience: number }; Returns: number }
 			increment_script_stats: {
 				Args: {
@@ -2981,7 +3002,9 @@ export const Constants = {
 		}
 	},
 	stats: {
-		Enums: { achievement_kind: ["level", "drop"] }
+		Enums: {
+			achievement_kind: ["level", "drop"]
+		}
 	},
 	storage: {
 		Enums: {

@@ -31,9 +31,14 @@ export const load = async ({ params, locals: { user, supabaseServer, getProfile 
 	const moderator = roleAtLeast(profile?.role, "moderator")
 	const canAssign = moderator || (scriptReport && author.data === true)
 
-	const { log, ...rest } = attachments.data
+	const { log, diagnostics, ...rest } = attachments.data
+	const sent = diagnostics ?? {}
+	const withRevision =
+		report.revision != null && typeof sent === "object" && !Array.isArray(sent)
+			? { revision: report.revision, ...sent }
+			: diagnostics
 	return {
-		report: { ...report, ...rest },
+		report: { ...report, ...rest, diagnostics: withRevision },
 		log: log ? parseLog(log) : null,
 		canAssign,
 		canManage: canAssign || report.assigned_to === user.id,

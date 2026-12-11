@@ -21,7 +21,8 @@
 			member: !!data.profile,
 			contributor: data.profile?.role === "contributor",
 			admin: data.profile?.role === "administrator",
-			scripts: data.sidebarScripts.map((s: { url: string }) => s.url)
+			scripts: data.sidebarScripts.map((s: { url: string }) => s.url),
+			authored: data.authoredScripts
 		})
 	)
 	setRouteTree(() => root)

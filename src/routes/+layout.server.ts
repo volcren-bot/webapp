@@ -29,14 +29,11 @@ export const load = async ({
 			: scriptsTable().select("url").eq("is_community", false).order("url").limit(MAX_SIDEBAR_SCRIPTS),
 		user ? scriptsTable().select("url").eq("is_granted", true).order("url").limit(MAX_SIDEBAR_SCRIPTS) : null,
 		user
-			? (() => {
-					const query = scriptsTable()
-						.select("url, protected!inner(author)")
-						.eq("protected.author", user.id)
-						.order("url")
-						.limit(MAX_SIDEBAR_SCRIPTS)
-					return cached ? query : query.eq("is_community", true)
-				})()
+			? scriptsTable()
+					.select("url, protected!inner(author)")
+					.eq("protected.author", user.id)
+					.order("url")
+					.limit(MAX_SIDEBAR_SCRIPTS)
 			: null
 	])
 	const urls = new Set([
@@ -53,6 +50,7 @@ export const load = async ({
 		user: user?.id ?? null,
 		expiresAt: session?.expires_at ?? null,
 		profile,
-		sidebarScripts: scripts
+		sidebarScripts: scripts,
+		authoredScripts: (own?.data ?? []).map((s) => s.url)
 	}
 }

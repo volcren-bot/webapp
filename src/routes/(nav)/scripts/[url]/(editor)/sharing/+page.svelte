@@ -1,39 +1,21 @@
 <script lang="ts">
 	import { enhance } from "$app/forms"
 	import { page } from "$app/state"
+	import Head from "#lib/components/Head.svelte"
 	import { clipboard } from "#lib/clipboard.svelte.js"
 	import { fmt } from "#lib/format.svelte.js"
 	import Copy from "@lucide/svelte/icons/copy"
 	import Check from "@lucide/svelte/icons/check"
 	import Ticket from "@lucide/svelte/icons/ticket"
 
-	type Result = {
-		code?: string
-		codeExpires?: string
-		codeError?: string
-		codeMessage?: string
-		grantError?: string
-		grantMessage?: string
-	} | null
+	const { data, form: result } = $props()
 
-	let {
-		codes,
-		grantees,
-		result,
-		accepted
-	}: {
-		codes: { id: string; created_at: string; expires_at: string }[]
-		grantees: { userId: string; username: string; grantedAt: string }[]
-		result: Result | undefined
-		accepted: boolean
-	} = $props()
-
-	// The days a code stays valid; the database caps it at 30
 	const EXPIRIES = [1, 3, 7, 14, 30]
 
-	// Clipboard access can be refused; the code is selectable on click as well
 	const clip = clipboard()
 </script>
+
+<Head title="{data.script.title}: sharing" description="Share codes of {data.script.title}" noindex />
 
 <div class="nv-float flex flex-col gap-3">
 	<span class="nv-title">share codes</span>
@@ -43,7 +25,7 @@
 		them. A script can have 20 open codes at a time.
 	</p>
 
-	{#if !accepted}
+	{#if !data.termsAccepted}
 		<p class="text-(--tn-orange)">
 			Accept the current <a href="/account/terms?next={encodeURIComponent(page.url.pathname)}"
 				>creator terms</a
@@ -81,10 +63,10 @@
 	{#if result?.codeError}<small class="text-error-400">{result.codeError}</small>{/if}
 	{#if result?.codeMessage}<small class="text-success-400">{result.codeMessage}</small>{/if}
 
-	{#if codes.length}
+	{#if data.codes.length}
 		<p class="nv-dim">Open codes (the codes themselves can't be shown again):</p>
 		<ul class="flex flex-col gap-1 text-sm">
-			{#each codes as code (code.id)}
+			{#each data.codes as code (code.id)}
 				<li class="flex flex-wrap items-center gap-x-3">
 					<span class="nv-dim">created {fmt.date(code.created_at)}</span>
 					<span>expires {fmt.dateTime(code.expires_at)}</span>
@@ -104,12 +86,11 @@
 		</ul>
 	{/if}
 
-	<!-- Not a direct child of .nv-float, which would pin this title to the window border over "share codes" -->
 	<div class="mt-2 flex flex-col gap-3">
 		<span class="nv-title self-start">people with access</span>
-		{#if grantees.length}
+		{#if data.grantees.length}
 			<ul class="flex flex-col gap-1 text-sm">
-				{#each grantees as grantee (grantee.userId)}
+				{#each data.grantees as grantee (grantee.userId)}
 					<li class="flex flex-wrap items-center gap-x-3">
 						<span class="font-bold">{grantee.username}</span>
 						<span class="nv-dim">since {fmt.date(grantee.grantedAt)}</span>

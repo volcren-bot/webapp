@@ -73,6 +73,6 @@ export const actions = {
 		// The script exists with default metadata; the detail page lets the author fix it.
 		if (meta.error) console.error(errorRef("Could not save the script metadata", meta.error))
 
-		redirect(303, `/scripts/${row.data.url}`)
+		redirect(303, `/scripts/${row.data.url}/revisions`)
 	}
 }

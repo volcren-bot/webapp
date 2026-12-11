@@ -45,7 +45,7 @@ After changing the database, regenerate the types with `bun gentypes` (needs the
 
 ## Feedback
 
-`/reports/features` and `/reports/bugs` list the feature requests and bug reports the viewer may see, straight from `feedback.list_reports` under row level security and filtered there by script, any of several targets and statuses (open and in progress unless the viewer picks others) and a search, and `/reports` redirects to the first: their own, those on their scripts (even after a tester moved them off the script), those assigned to them, and all of them for tester+. `/reports/[id]` shows one with its attachments (diagnostics, the script settings of a run, game state, log, the agent's log) and lets the assignee, the author of a script report or a moderator change its status, the author of a script report or a moderator assign a tester, tester+ move it to another kind or target (a script report that was really an SDK or client problem), and the reporter or a moderator delete it. Once a report leaves its script, its author only reads it. `/reports/bugs/new` files website bug reports and `/reports/features/new` feature requests for a script (`?script=`, linked from the script page), the SDK, the client or the website, both through `feedback.submit_report`; bugs in scripts, the SDK and the client come from the loader through the API, with the run's log, the agent's log, game state and settings. The script page's feedback section gives authors the score distribution (`feedback.score_summary`) and the counts of open bug reports and feature requests about the script.
+`/reports/features` and `/reports/bugs` list the feature requests and bug reports the viewer may see, straight from `feedback.list_reports` under row level security and filtered there by script, any of several targets and statuses (open and in progress unless the viewer picks others) and a search, and `/reports` redirects to the first: their own, those on their scripts (even after a tester moved them off the script), those assigned to them, and all of them for tester+. `/reports/[id]` shows one with its attachments (diagnostics, the script settings of a run, game state, log, the agent's log) and lets the assignee, the author of a script report or a moderator change its status, the author of a script report or a moderator assign a tester, tester+ move it to another kind or target (a script report that was really an SDK or client problem), and the reporter or a moderator delete it. Once a report leaves its script, its author only reads it. `/reports/bugs/new` files website bug reports and `/reports/features/new` feature requests for a script (`?script=`, linked from the script page), the SDK, the client or the website, both through `feedback.submit_report`; bugs in scripts, the SDK and the client come from the loader through the API, with the run's log, the agent's log, game state and settings. A script's feedback tab gives authors the score distribution (`feedback.score_summary`) and the counts of open bug reports and feature requests about the script.
 
 ## Extra-session fees
 
@@ -88,11 +88,16 @@ Credits are bought in EUR through Bitcart (`src/lib/server/bitcart.server.ts`); 
 
 Bitcart matches ETH and token payments only by the sender, so for those methods (`wallet.sender_address_required`) the page hides the pay-to address until the customer sets theirs: the `sender` action checks the payment is theirs and pending, then registers the address once with `PATCH /invoices/{id}/details`. The "pay with browser wallet" button uses an EIP-1193 wallet (`window.ethereum`: MetaMask, Rabby and the like): it connects, registers the account as the sender if none is set (or refuses a different account), switches to the invoice's chain and sends the transaction the load built server-side, a plain transfer of `due` for ETH or an ERC-20 `transfer` for a token.
 
+## Script pages
+
+`/scripts/[url]` is what every visitor sees. The author and moderators also get the editor tabs under `(editor)/`, whose layout answers 404 to anyone else so a tab never confirms a hidden script exists. Each tab loads only its own data and owns its form actions, which still rely on row level security rather than the guard. A share recipient removes their own access from the public page, so `revokeGrant` lives in `script.server.ts` and both the page and the sharing tab export it.
+
 ## Keyboard navigation
 
 Every `+page.svelte` is found at build time (`src/lib/routes.ts`) and nested by URL into one tree, so a new page
 is reachable the moment its file exists. The root layout builds the tree for the current viewer (member-only,
-contributor-only and admin-only pages are left out, the viewer's scripts are added under `/scripts`) and the
+contributor-only and admin-only pages are left out, the viewer's scripts are added under `/scripts`, with the
+editor tabs (`SCRIPT_TABS`) under the ones they author) and the
 sidebar, the key sequences and the cheat sheet all render from it. A folder with pages below it but no page of its
 own still gets a node, so its `+page.server.ts` has to redirect (`/install` picks the visitor's OS). Siblings are sorted by name, except `/scripts/new`, which always
 comes first under `/scripts`, and the FAQ entries, which follow their order in `src/lib/faqs.ts`.

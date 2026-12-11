@@ -8,7 +8,9 @@ export type RouteNode = {
 	children: RouteNode[]
 }
 
-type Viewer = { member: boolean; contributor: boolean; admin: boolean; scripts: string[] }
+type Viewer = { member: boolean; contributor: boolean; admin: boolean; scripts: string[]; authored: string[] }
+
+export const SCRIPT_TABS = ["revisions", "settings", "sharing", "feedback"] as const
 
 // Every static page. Route groups like (nav) are not part of the URL.
 const PAGES = Object.keys(import.meta.glob("/src/routes/**/+page.svelte"))
@@ -71,7 +73,8 @@ export function routeTree(viewer: Viewer): RouteNode {
 				(viewer.contributor || !CONTRIBUTOR_ONLY.includes(href)) &&
 				(viewer.admin || !ADMIN_ONLY.some((root) => href === root || href.startsWith(`${root}/`)))
 		).map(({ href }) => href),
-		...viewer.scripts.map((url) => `/scripts/${url}`)
+		...viewer.scripts.map((url) => `/scripts/${url}`),
+		...viewer.authored.flatMap((url) => SCRIPT_TABS.map((tab) => `/scripts/${url}/${tab}`))
 	]
 	const nodes = new Map<string, RouteNode>()
 	const add = (href: string): RouteNode => {

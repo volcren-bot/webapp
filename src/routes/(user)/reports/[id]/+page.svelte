@@ -4,6 +4,7 @@
 	import Head from "#lib/components/Head.svelte"
 	import JsonTree from "#lib/components/JsonTree.svelte"
 	import UUID from "#lib/components/UUID.svelte"
+	import LogPanel from "./LogPanel.svelte"
 	import { enhance } from "$app/forms"
 	import {
 		agentPrompt,
@@ -29,14 +30,6 @@
 			!form.message.endsWith("moved.")
 	)
 	const subject = $derived(reportSubject(report))
-	let stamps = $state(true)
-	let tag = $state("")
-	const shownLog = $derived(
-		data.log?.entries
-			.filter((entry) => !tag || entry.tag === tag)
-			.map((entry) => (stamps ? entry.stamp : "") + entry.text)
-			.join("\n")
-	)
 	let promptLines = $state(20)
 	const prompt = $derived.by(() => {
 		const entries = data.log?.entries ?? []
@@ -192,33 +185,8 @@
 	{/if}
 	{@render json("game state", report.snapshot)}
 
-	<div class="nv-float flex flex-col gap-2">
-		<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-			<span class="nv-title">log</span>
-			{#if data.log}
-				{#if data.log.tags.length}
-					<select class="input w-auto" bind:value={tag} aria-label="tag">
-						<option value="">all tags</option>
-						{#each data.log.tags as name (name)}
-							<option value={name}>{name}</option>
-						{/each}
-					</select>
-				{/if}
-				<label class="flex h-[2.25em] cursor-pointer items-center gap-2">
-					<input type="checkbox" bind:checked={stamps} />
-					<span>timestamps</span>
-				</label>
-				<span class="ml-auto"><CopyButton text={shownLog ?? ""} /></span>
-			{/if}
-		</div>
-		{#if data.log}
-			<pre class="max-h-[40rem] overflow-auto rounded-md bg-(--tn-bg-dark) px-3 py-2 text-sm"><code
-					>{shownLog}</code
-				></pre>
-		{:else}
-			<p class="nv-dim">None.</p>
-		{/if}
-	</div>
+	<LogPanel title="log" log={data.log} />
+	<LogPanel title="agent log" log={data.agentLog} />
 
 	{#if report.kind === "bug"}
 		<div class="nv-float flex flex-col gap-2">

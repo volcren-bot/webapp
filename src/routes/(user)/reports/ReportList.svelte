@@ -106,6 +106,7 @@
 			{#each data.reports as report (report.id)}
 				{@const attachments = [
 					report.has_log && "log",
+					report.has_agent_log && "agent log",
 					report.has_snapshot && "snapshot",
 					report.has_diagnostics && "diagnostics",
 					report.has_settings && "settings"

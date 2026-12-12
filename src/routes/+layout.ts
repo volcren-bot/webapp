@@ -14,7 +14,8 @@ export const load = async ({ data, depends }) => {
 		expiresAt,
 		profile,
 		sidebarScripts: data.sidebarScripts,
-		authoredScripts: user === data.user ? data.authoredScripts : []
+		authoredScripts: user === data.user ? data.authoredScripts : [],
+		unreadMessages: user === data.user ? data.unreadMessages : 0
 	})
 
 	if (!browser || !hydrated) {

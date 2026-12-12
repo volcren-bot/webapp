@@ -302,6 +302,25 @@ dialog::backdrop {
 		background: var(--tn-bg);
 		border-top-color: var(--tn-blue);
 	}
+	.nv-tab.nv-unread {
+		color: var(--tn-bg);
+		background: var(--tn-yellow);
+		animation: nv-unread-pulse 1.6s ease-in-out infinite;
+	}
+	.nv-tab.nv-unread:hover {
+		color: var(--tn-bg);
+		background: var(--tn-orange);
+	}
+	@keyframes nv-unread-pulse {
+		50% {
+			background: var(--tn-orange);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.nv-tab.nv-unread {
+			animation: none;
+		}
+	}
 	.nv-tab:focus-visible {
 		outline: 2px solid var(--tn-yellow);
 		outline-offset: -2px;

@@ -14,7 +14,7 @@ export const supabaseAdmin = () =>
 	}))
 
 // Routes that require a logged in user
-const PROTECTED_PATHS = ["/account", "/credits", "/reports"]
+const PROTECTED_PATHS = ["/account", "/credits", "/messages", "/reports"]
 
 export const isProtected = (pathname: string) => PROTECTED_PATHS.some((path) => pathname.startsWith(path))
 

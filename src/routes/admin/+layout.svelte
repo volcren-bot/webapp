@@ -6,6 +6,7 @@
 	const tabs = $derived([
 		{ href: "/admin", label: "overview" },
 		{ href: "/admin/adjustments", label: "adjustments" },
+		{ href: "/admin/messages", label: "messages" },
 		{ href: "/admin/applications", label: data.pending ? `applications (${data.pending})` : "applications" },
 		{ href: "/admin/documents", label: "documents" }
 	])

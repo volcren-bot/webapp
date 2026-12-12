@@ -55,6 +55,10 @@ Every script running at once on an account past the oldest pays `payments.config
 
 `/referrals` explains the program to everyone, with the amounts read from `payments.config` through the same minute's cache as the fee (`referralRules()`), and gives a signed-in viewer their link (`/referrals?ref=<code>`), their invitees from `payments.list_referrals` and their own invite from `payments.own_referral`. Invitees are shown by the referral's own id, never their account. Opening a link while signed out keeps the code in an httpOnly cookie for 7 days, and the auth callback claims it with `payments.claim_referral` after the next sign-in and deletes it; a signed-in viewer accepts with a button instead. The database decides who may join and pays every reward (see the database notes); the gift is granted by the API at the first loader sign-in.
 
+## Messages
+
+Administrators send one user a message, with optional bonus CREDIT, from `/admin/messages` (`info.send_message`; see the database notes). `/messages` is the user's inbox, the same one the loader shows through the API. Opening it marks read only the messages up to the newest one it loaded, and invalidates `app:messages`, which the root layout's unread count depends on, so the pulsing badge in the top bar clears.
+
 ## Revision manifests
 
 A `manifest.json` among a revision's files (browser upload or `POST /api/scripts/[id]/revisions`) is taken out before upload and stored unencrypted in `scripts.versions.manifest`, never as a module, so the loader can read a script's settings form, whether it is queueable, its queue goals and whether its injector pin may move forward (`auto_forward`) without starting a billed session. `manifestProblem` in `#lib/revisions` mirrors the database's `scripts.valid_manifest` so an author sees the problem before anything is created; change both together. The store's queueable badge and filter read `protected.queueable`, which the database copies from the live revision.

@@ -45,7 +45,7 @@
 		</p>
 	</header>
 
-	<nav class="nv-bufferline" aria-label="Reports">
+	<nav class="nv-bufferline nv-tabs" aria-label="Reports">
 		{#each tabs as tab (tab.kind)}
 			{@const active = tab.kind === kind}
 			<a

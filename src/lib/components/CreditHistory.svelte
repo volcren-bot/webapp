@@ -9,9 +9,9 @@
 		minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`
 </script>
 
-<ul class="flex flex-col gap-1">
+<ul class="flex flex-col gap-2 @lg:gap-1">
 	{#each lines as line (`${line.type}:${line.id}`)}
-		<li class="flex justify-between gap-4">
+		<li class="flex flex-col @lg:flex-row @lg:justify-between @lg:gap-4">
 			<span>
 				<span class="nv-dim">{fmt.dateTime(line.at)} ·</span>
 				{#if line.type === "session"}
@@ -35,7 +35,7 @@
 				{/if}
 			</span>
 			<span
-				class="shrink-0 text-right whitespace-nowrap {line.amount < 0
+				class="shrink-0 whitespace-nowrap @lg:text-right {line.amount < 0
 					? 'text-error-400'
 					: 'text-success-400'}"
 			>

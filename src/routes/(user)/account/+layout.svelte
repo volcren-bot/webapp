@@ -25,7 +25,7 @@
 		</p>
 	</header>
 
-	<nav class="nv-bufferline" aria-label="Account">
+	<nav class="nv-bufferline nv-tabs" aria-label="Account">
 		{#each tabs as tab (tab.href)}
 			{@const active = page.url.pathname === tab.href}
 			<a href={tab.href} class="nv-tab" class:active aria-current={active ? "page" : undefined}>{tab.label}</a

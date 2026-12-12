@@ -52,7 +52,7 @@
 					<span>
 						<span class="nv-dim">{fmt.dateTime(row.created_at)} ·</span>
 						<a class="underline" href="/admin?user={row.user_id}">{row.user}</a>
-						<span class="nv-dim">({row.user_id})</span>:
+						<span class="nv-dim break-all">({row.user_id})</span>:
 						<span class={row.amount < 0 ? "text-error-400" : "text-success-400"}
 							>{row.amount > 0 ? "+" : ""}{fmt.credits(row.amount)}</span
 						>

@@ -75,7 +75,7 @@
 	<div class="flex min-h-0 grow">
 		<Sidebar />
 		<div class="flex min-h-0 min-w-0 grow flex-col">
-			<main class="flex min-h-0 grow flex-col overflow-auto px-4">
+			<main class="@container flex min-h-0 grow flex-col overflow-auto px-4">
 				{@render children()}
 			</main>
 

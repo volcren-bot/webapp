@@ -113,36 +113,34 @@
 		<section class="nv-float flex flex-col gap-3">
 			<span class="nv-title">your invitees</span>
 			{#if mine.referrals.length}
-				<div class="overflow-x-auto">
-					<table class="w-full border-collapse text-left text-sm">
-						<thead class="nv-dim">
+				<table class="nv-table text-sm">
+					<thead>
+						<tr>
+							<th>Invitee</th>
+							<th>Joined</th>
+							<th>Scripts</th>
+							<th>Their invitees</th>
+							<th>Topped up</th>
+							<th>Earned</th>
+							<th></th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each mine.referrals as referral (referral.id)}
 							<tr>
-								<th class="py-1 pr-4 font-normal">Invitee</th>
-								<th class="py-1 pr-4 font-normal">Joined</th>
-								<th class="py-1 pr-4 font-normal">Scripts</th>
-								<th class="py-1 pr-4 font-normal">Their invitees</th>
-								<th class="py-1 pr-4 font-normal">Topped up</th>
-								<th class="py-1 pr-4 font-normal">Earned</th>
-								<th class="py-1 font-normal"></th>
+								<td data-label="Invitee" title={referral.id}><code>{referral.id.split("-")[0]}</code></td>
+								<td data-label="Joined" class="whitespace-nowrap">{fmt.date(referral.created_at)}</td>
+								<td data-label="Scripts">{referral.runtime_scripts} / {rules?.runtimeScripts ?? "?"}</td>
+								<td data-label="Their invitees">{referral.invites} / {rules?.invites ?? "?"}</td>
+								<td data-label="Topped up">{referral.topped_up ? "yes" : "no"}</td>
+								<td data-label="Earned" class="whitespace-nowrap">{fmt.credits(referral.earned)}</td>
+								<td class="nv-dim"
+									>{#if !referral.eligible}Discord account too new{:else if referral.banned}banned{/if}</td
+								>
 							</tr>
-						</thead>
-						<tbody class="divide-y divide-(--tn-bg-hl)">
-							{#each mine.referrals as referral (referral.id)}
-								<tr>
-									<td class="py-1 pr-4" title={referral.id}><code>{referral.id.split("-")[0]}</code></td>
-									<td class="py-1 pr-4 whitespace-nowrap">{fmt.date(referral.created_at)}</td>
-									<td class="py-1 pr-4">{referral.runtime_scripts} / {rules?.runtimeScripts ?? "?"}</td>
-									<td class="py-1 pr-4">{referral.invites} / {rules?.invites ?? "?"}</td>
-									<td class="py-1 pr-4">{referral.topped_up ? "yes" : "no"}</td>
-									<td class="py-1 pr-4 whitespace-nowrap">{fmt.credits(referral.earned)}</td>
-									<td class="nv-dim py-1">
-										{#if !referral.eligible}Discord account too new{:else if referral.banned}banned{/if}
-									</td>
-								</tr>
-							{/each}
-						</tbody>
-					</table>
-				</div>
+						{/each}
+					</tbody>
+				</table>
 			{:else}
 				<p class="nv-dim">Nobody has joined through your link yet.</p>
 			{/if}

@@ -69,7 +69,7 @@
 			{#each suggestions as s (s.id)}
 				<li>
 					<a class="underline" href="/admin?user={s.id}">{s.username}</a>
-					<span class="nv-dim">({s.id})</span>
+					<span class="nv-dim break-all">({s.id})</span>
 				</li>
 			{/each}
 		</ul>
@@ -84,9 +84,9 @@
 	{@const u = data.inspected}
 	<section class="nv-float flex flex-col gap-1">
 		<span class="nv-title">{u.username}</span>
-		<span class="flex items-center gap-2">
+		<span class="flex flex-wrap items-center gap-x-2">
 			<span class="nv-dim">UUID</span>
-			{u.id}
+			<span class="break-all">{u.id}</span>
 			<button type="button" class="btn p-1" title="copy the UUID" onclick={() => clip.copy(u.id)}>
 				{#if clip.copied === u.id}
 					<ClipboardCheck class="size-3.5" />
@@ -208,7 +208,7 @@
 				<li class="flex flex-col">
 					<span>
 						<span class="nv-dim">{fmt.dateTime(row.created_at)} ·</span>
-						{row.user} <span class="nv-dim">({row.user_id})</span>:
+						{row.user} <span class="nv-dim break-all">({row.user_id})</span>:
 						<span class={row.banned ? "text-error-400" : "text-success-400"}
 							>{row.banned ? "banned" : "unbanned"}</span
 						>
@@ -228,7 +228,7 @@
 				<li class="flex flex-col">
 					<span>
 						<span class="nv-dim">{fmt.dateTime(row.created_at)} ·</span>
-						{row.user} <span class="nv-dim">({row.user_id})</span>
+						{row.user} <span class="nv-dim break-all">({row.user_id})</span>
 					</span>
 					<small class="nv-dim">by {row.admin}</small>
 				</li>

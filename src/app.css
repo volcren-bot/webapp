@@ -328,6 +328,62 @@ dialog::backdrop {
 		color: var(--tn-fg);
 		text-decoration: none;
 	}
+	@container (width < 42rem) {
+		.nv-tabs {
+			flex-direction: column;
+		}
+		.nv-tabs .nv-tab {
+			padding-block: 0.35rem;
+			border-top: 0;
+			border-right: 0;
+			border-left: 2px solid transparent;
+		}
+		.nv-tabs .nv-tab + .nv-tab {
+			border-top: 1px solid var(--tn-bg);
+		}
+		.nv-tabs .nv-tab.active {
+			border-left-color: var(--tn-blue);
+		}
+	}
+
+	.nv-table {
+		width: 100%;
+		border-collapse: collapse;
+		text-align: left;
+	}
+	.nv-table th {
+		padding: 0.25rem 1rem 0.25rem 0;
+		font-weight: normal;
+		color: var(--tn-comment);
+	}
+	.nv-table td {
+		padding: 0.25rem 1rem 0.25rem 0;
+	}
+	.nv-table tbody tr + tr {
+		border-top: 1px solid var(--tn-bg-hl);
+	}
+	@container (width < 42rem) {
+		.nv-table thead {
+			display: none;
+		}
+		.nv-table tr {
+			display: flex;
+			flex-direction: column;
+			padding-block: 0.5rem;
+		}
+		.nv-table td {
+			display: flex;
+			gap: 1ch;
+			padding: 0;
+		}
+		.nv-table td:empty {
+			display: none;
+		}
+		.nv-table td[data-label]::before {
+			content: attr(data-label);
+			color: var(--tn-comment);
+		}
+	}
 
 	/* Sidebar (neo-tree) */
 	.nv-tree {

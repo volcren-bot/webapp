@@ -35,7 +35,7 @@
 	</label>
 	<label class="label">
 		<span class="label-text">message</span>
-		<textarea class="textarea" name="body" required maxlength="4000" rows="6">{values?.body ?? ""}</textarea>
+		<textarea class="input min-h-40" name="body" required maxlength="4000">{values?.body ?? ""}</textarea>
 	</label>
 	<label class="label">
 		<span class="label-text">bonus CREDIT <span class="nv-dim">optional, e.g. 5 or 2.50</span></span>

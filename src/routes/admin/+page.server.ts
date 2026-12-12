@@ -4,6 +4,8 @@ import { adjustCredits, findUser, usernames } from "#lib/server/admin.server"
 import { errorRef, requireAdmin, supabaseAdmin } from "#lib/server/supabase.server"
 import { UUID } from "#lib/utils"
 
+const LEDGER_PAGE = 100
+
 export const load = async ({ url, locals }) => {
 	const auth = await requireAdmin(locals)
 	if ("status" in auth) redirect(303, auth.status === 401 ? "/auth" : "/")
@@ -39,7 +41,18 @@ export const load = async ({ url, locals }) => {
 			.eq(UUID.test(search) ? "id" : "username", search)
 			.maybeSingle()
 		if (found) {
-			const [{ data: account }, { data: auth }, { count: referrals }] = await Promise.all([
+			const before = Number(url.searchParams.get("before"))
+			let ledgerQuery = admin
+				.schema("payments")
+				.from("credits_ledger")
+				.select(
+					"id, kind, amount, balance_after, note, fee, bonus, granted_by, created_at, payments(provider, bonus)"
+				)
+				.eq("user_id", found.id)
+				.order("id", { ascending: false })
+				.limit(LEDGER_PAGE)
+			if (Number.isSafeInteger(before) && before > 0) ledgerQuery = ledgerQuery.lt("id", before)
+			const [{ data: account }, { data: auth }, { count: referrals }, { data: ledger }] = await Promise.all([
 				admin
 					.schema("payments")
 					.from("accounts")
@@ -51,15 +64,25 @@ export const load = async ({ url, locals }) => {
 					.schema("payments")
 					.from("referrals")
 					.select("id", { count: "exact", head: true })
-					.eq("referrer", found.id)
+					.eq("referrer", found.id),
+				ledgerQuery
 			])
+			const granters = await usernames((ledger ?? []).flatMap((row) => row.granted_by ?? []))
 			inspected = {
 				...found,
 				microcredits: account?.microcredits ?? 0,
 				bonus: account?.bonus_microcredits ?? 0,
 				earnings: account?.earnings ?? 0,
 				referrals: referrals ?? 0,
-				email: auth.user?.email ?? null
+				email: auth.user?.email ?? null,
+				ledger: (ledger ?? []).map(({ payments: payment, granted_by, ...entry }) => ({
+					...entry,
+					provider: payment?.provider ?? null,
+					topupBonus: payment?.bonus ?? 0,
+					grantedBy: granted_by ? granters(granted_by) : null
+				})),
+				ledgerFrom: Number.isSafeInteger(before) && before > 0 ? before : null,
+				ledgerMore: (ledger ?? []).length === LEDGER_PAGE
 			}
 		}
 	}

@@ -2,7 +2,7 @@
 	import { fmt } from "#lib/format.svelte.js"
 	import Head from "#lib/components/Head.svelte"
 	import { enhance } from "$app/forms"
-	import { creditSource } from "#lib/utils"
+	import CreditHistory from "#lib/components/CreditHistory.svelte"
 	import Price from "#lib/components/Price.svelte"
 
 	const runningFor = (iso: string) => {
@@ -86,34 +86,7 @@
 <section class="nv-float">
 	<span class="nv-title">history</span>
 	{#if data.ledger.length}
-		<ul class="flex flex-col gap-1">
-			{#each data.ledger as entry (entry.id)}
-				<li class="flex justify-between gap-4">
-					<span>
-						<span class="nv-dim">{fmt.dateTime(entry.created_at)} ·</span>
-						{creditSource(entry)}
-						{#if entry.topupBonus}
-							<span class="nv-dim">(incl. {fmt.credits(entry.topupBonus)} bonus)</span>
-						{/if}
-						{#if entry.fee}
-							<span class="nv-dim">(incl. {fmt.credits(entry.fee)} extra-session fee)</span>
-						{/if}
-						{#if entry.kind !== "topup" && entry.kind !== "referral" && entry.bonus}
-							<span class="nv-dim">({fmt.credits(-entry.bonus)} of it bonus CREDIT)</span>
-						{/if}
-						{#if entry.note}<span class="nv-dim">({entry.note})</span>{/if}
-					</span>
-					<span
-						class="shrink-0 text-right whitespace-nowrap {entry.amount < 0
-							? 'text-error-400'
-							: 'text-success-400'}"
-					>
-						{entry.amount > 0 ? "+" : ""}{fmt.credits(entry.amount)}
-						<span class="nv-dim">→ {fmt.credits(entry.balance_after, true)}</span>
-					</span>
-				</li>
-			{/each}
-		</ul>
+		<CreditHistory entries={data.ledger} />
 	{:else}
 		<p class="nv-dim">No transactions yet.</p>
 	{/if}

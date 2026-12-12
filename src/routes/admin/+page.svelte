@@ -7,6 +7,7 @@
 	import ClipboardCheck from "@lucide/svelte/icons/clipboard-check"
 	import { clipboard } from "#lib/clipboard.svelte.js"
 	import { MICROCREDITS_PER_CREDIT } from "#lib/credits"
+	import CreditHistory from "#lib/components/CreditHistory.svelte"
 
 	const { data, form } = $props()
 
@@ -175,6 +176,22 @@
 				<button type="submit" class="btn self-start">Login as {u.username}</button>
 			</form>
 		{/if}
+	</section>
+	<section class="nv-float flex flex-col gap-2" id="history">
+		<span class="nv-title">balance history</span>
+		{#if u.ledger.length}
+			<CreditHistory entries={u.ledger} />
+		{:else}
+			<p class="nv-dim">{u.ledgerFrom ? "No older transactions." : "No transactions yet."}</p>
+		{/if}
+		<div class="flex gap-4">
+			{#if u.ledgerFrom}
+				<a class="underline" href="/admin?user={u.id}#history">newest</a>
+			{/if}
+			{#if u.ledgerMore}
+				<a class="underline" href="/admin?user={u.id}&before={u.ledger.at(-1)?.id}#history">older</a>
+			{/if}
+		</div>
 	</section>
 {:else if data.search}
 	<small class="text-error-400">No user matches "{data.search}".</small>

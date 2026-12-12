@@ -179,17 +179,20 @@
 	</section>
 	<section class="nv-float flex flex-col gap-2" id="history">
 		<span class="nv-title">balance history</span>
-		{#if u.ledger.length}
-			<CreditHistory entries={u.ledger} />
+		{#if u.history.length}
+			<CreditHistory lines={u.history} />
 		{:else}
-			<p class="nv-dim">{u.ledgerFrom ? "No older transactions." : "No transactions yet."}</p>
+			<p class="nv-dim">{u.historyFrom ? "No older transactions." : "No transactions yet."}</p>
 		{/if}
 		<div class="flex gap-4">
-			{#if u.ledgerFrom}
+			{#if u.historyFrom}
 				<a class="underline" href="/admin?user={u.id}#history">newest</a>
 			{/if}
-			{#if u.ledgerMore}
-				<a class="underline" href="/admin?user={u.id}&before={u.ledger.at(-1)?.id}#history">older</a>
+			{#if u.historyMore}
+				<a
+					class="underline"
+					href="/admin?user={u.id}&before={encodeURIComponent(u.history.at(-1)?.at ?? '')}#history">older</a
+				>
 			{/if}
 		</div>
 	</section>

@@ -696,6 +696,8 @@ export type Database = {
 			sessions: {
 				Row: {
 					author_id: string
+					bonus_charged: number
+					charged: number
 					charged_minutes: number
 					charged_until: string
 					end_reason: Database["payments"]["Enums"]["session_end"] | null
@@ -715,6 +717,8 @@ export type Database = {
 				ComputedFields: never
 				Insert: {
 					author_id: string
+					bonus_charged?: number
+					charged?: number
 					charged_minutes?: number
 					charged_until?: string
 					end_reason?: Database["payments"]["Enums"]["session_end"] | null
@@ -733,6 +737,8 @@ export type Database = {
 				}
 				Update: {
 					author_id?: string
+					bonus_charged?: number
+					charged?: number
 					charged_minutes?: number
 					charged_until?: string
 					end_reason?: Database["payments"]["Enums"]["session_end"] | null

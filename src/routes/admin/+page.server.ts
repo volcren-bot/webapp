@@ -1,10 +1,11 @@
 import { fail, redirect, type RequestEvent } from "@sveltejs/kit"
 import { markStale } from "#lib/server/scripts.server"
 import { adjustCredits, findUser, usernames } from "#lib/server/admin.server"
+import { creditHistory, historyCursor } from "#lib/server/history.server"
 import { errorRef, requireAdmin, supabaseAdmin } from "#lib/server/supabase.server"
 import { UUID } from "#lib/utils"
 
-const LEDGER_PAGE = 100
+const HISTORY_PAGE = 100
 
 export const load = async ({ url, locals }) => {
 	const auth = await requireAdmin(locals)
@@ -41,18 +42,8 @@ export const load = async ({ url, locals }) => {
 			.eq(UUID.test(search) ? "id" : "username", search)
 			.maybeSingle()
 		if (found) {
-			const before = Number(url.searchParams.get("before"))
-			let ledgerQuery = admin
-				.schema("payments")
-				.from("credits_ledger")
-				.select(
-					"id, kind, amount, balance_after, note, fee, bonus, granted_by, created_at, payments(provider, bonus)"
-				)
-				.eq("user_id", found.id)
-				.order("id", { ascending: false })
-				.limit(LEDGER_PAGE)
-			if (Number.isSafeInteger(before) && before > 0) ledgerQuery = ledgerQuery.lt("id", before)
-			const [{ data: account }, { data: auth }, { count: referrals }, { data: ledger }] = await Promise.all([
+			const before = historyCursor(url.searchParams.get("before"))
+			const [{ data: account }, { data: auth }, { count: referrals }, history] = await Promise.all([
 				admin
 					.schema("payments")
 					.from("accounts")
@@ -65,9 +56,8 @@ export const load = async ({ url, locals }) => {
 					.from("referrals")
 					.select("id", { count: "exact", head: true })
 					.eq("referrer", found.id),
-				ledgerQuery
+				creditHistory(admin, found.id, { limit: HISTORY_PAGE, before, granters: true })
 			])
-			const granters = await usernames((ledger ?? []).flatMap((row) => row.granted_by ?? []))
 			inspected = {
 				...found,
 				microcredits: account?.microcredits ?? 0,
@@ -75,14 +65,9 @@ export const load = async ({ url, locals }) => {
 				earnings: account?.earnings ?? 0,
 				referrals: referrals ?? 0,
 				email: auth.user?.email ?? null,
-				ledger: (ledger ?? []).map(({ payments: payment, granted_by, ...entry }) => ({
-					...entry,
-					provider: payment?.provider ?? null,
-					topupBonus: payment?.bonus ?? 0,
-					grantedBy: granted_by ? granters(granted_by) : null
-				})),
-				ledgerFrom: Number.isSafeInteger(before) && before > 0 ? before : null,
-				ledgerMore: (ledger ?? []).length === LEDGER_PAGE
+				history: history.lines,
+				historyFrom: before,
+				historyMore: history.more
 			}
 		}
 	}

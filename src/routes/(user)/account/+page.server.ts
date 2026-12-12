@@ -1,4 +1,5 @@
 import { deletionBlockers } from "#lib/server/account.server"
+import { creditHistory } from "#lib/server/history.server"
 import { errorRef, supabaseAdmin } from "#lib/server/supabase.server"
 import { UUID } from "#lib/utils"
 import { fail, redirect } from "@sveltejs/kit"
@@ -7,15 +8,9 @@ export const load = async ({ locals: { user, supabaseServer } }) => {
 	if (!user) redirect(303, "/")
 
 	const payments = supabaseServer.schema("payments")
-	const [account, ledger, blockers, running, ended] = await Promise.all([
+	const [account, history, blockers, running, ended] = await Promise.all([
 		payments.from("accounts").select("microcredits").eq("user_id", user.id).maybeSingle(),
-		payments
-			.from("credits_ledger")
-			.select("id, kind, amount, balance_after, note, fee, bonus, created_at, payments(provider, bonus)")
-			.eq("user_id", user.id)
-			// id follows insertion order like created_at, and is what credits_ledger_user_id_idx covers
-			.order("id", { ascending: false })
-			.limit(50),
+		creditHistory(supabaseServer, user.id, { limit: 50 }),
 		deletionBlockers(user.id).catch((e) => [
 			errorRef("Could not check whether your account can be deleted", e)
 		]),
@@ -48,11 +43,7 @@ export const load = async ({ locals: { user, supabaseServer } }) => {
 
 	return {
 		microcredits: account.data?.microcredits ?? 0,
-		ledger: (ledger.data ?? []).map(({ payments: payment, ...entry }) => ({
-			...entry,
-			provider: payment?.provider ?? null,
-			topupBonus: payment?.bonus ?? 0
-		})),
+		history: history.lines,
 		blockers,
 		running: (running.data ?? []).map(withScript),
 		ended: (ended.data ?? []).map(withScript)

@@ -85,8 +85,8 @@
 
 <section class="nv-float">
 	<span class="nv-title">history</span>
-	{#if data.ledger.length}
-		<CreditHistory entries={data.ledger} />
+	{#if data.history.length}
+		<CreditHistory lines={data.history} />
 	{:else}
 		<p class="nv-dim">No transactions yet.</p>
 	{/if}

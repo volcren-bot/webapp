@@ -59,7 +59,11 @@
 			One script runs on a client at a time. Stop a script that is running in the loader before the agent uses
 			that client.
 		</li>
-		<li>Runs the agent starts are free. It can't run scripts from the store.</li>
+		<li>Scripts the agent writes are free to run.</li>
+		<li>
+			It can also run official scripts from the store, at their usual price. When one costs credits, the
+			loader asks you to approve it first.
+		</li>
 		<li>
 			To use the agent from another terminal, register the loader as an MCP server whose command is the
 			loader's path followed by <code>mcp</code>.

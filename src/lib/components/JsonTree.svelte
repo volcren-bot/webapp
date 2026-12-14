@@ -11,26 +11,48 @@
 	const count = $derived(
 		entries ? `${entries.length} ${isArray ? "item" : "key"}${entries.length === 1 ? "" : "s"}` : ""
 	)
-	const tone = $derived(
-		typeof value === "string"
+	const isRow = $derived(
+		typeof name === "number" &&
+			!isArray &&
+			!!entries?.length &&
+			entries.every(([, child]) => child === null || typeof child !== "object")
+	)
+
+	const tone = (scalar: unknown) =>
+		typeof scalar === "string"
 			? "text-(--tn-green)"
-			: typeof value === "number"
+			: typeof scalar === "number"
 				? "text-(--tn-orange)"
-				: typeof value === "boolean"
+				: typeof scalar === "boolean"
 					? "text-(--tn-purple)"
 					: "text-(--tn-comment)"
-	)
 </script>
 
-{#snippet label()}
-	{#if name !== undefined}
-		<span class={typeof name === "number" ? "text-(--tn-comment)" : "text-(--tn-blue)"}
-			>{typeof name === "number" ? name : JSON.stringify(name)}</span
-		><span class="pr-[0.5rem] text-(--tn-fg-dark)">:</span>
-	{/if}
+{#snippet key(of: string | number)}
+	<span class={typeof of === "number" ? "text-(--tn-comment)" : "text-(--tn-blue)"}
+		>{typeof of === "number" ? of : JSON.stringify(of)}</span
+	><span class="pr-[0.5rem] text-(--tn-fg-dark)">:</span>
 {/snippet}
 
-{#if entries && entries.length}
+{#snippet label()}
+	{#if name !== undefined}{@render key(name)}{/if}
+{/snippet}
+
+{#snippet scalar(of: unknown)}
+	<span class="break-all {tone(of)}">{of === undefined ? "null" : JSON.stringify(of)}</span>
+{/snippet}
+
+{#if entries && isRow}
+	<div class="pl-[0.9rem]">
+		{@render label()}<span class="text-(--tn-fg-dark)">{open}</span>
+		{#each entries as [field, child], i (field)}
+			{@render key(field)}{@render scalar(child)}{#if i < entries.length - 1}<span
+					class="pr-[0.5rem] text-(--tn-fg-dark)">,</span
+				>{/if}
+		{/each}
+		<span class="text-(--tn-fg-dark)">{close}</span>
+	</div>
+{:else if entries && entries.length}
 	<details class="group">
 		<summary class="cursor-pointer rounded-sm hover:bg-(--tn-bg-hl)">
 			{@render label()}<span class="text-(--tn-fg-dark)">{open}</span><span class="group-open:hidden"
@@ -39,16 +61,15 @@
 			>
 		</summary>
 		<div class="ml-[0.3rem] border-l border-(--tn-bg-hl) pl-4">
-			{#each entries as [key, child] (key)}
-				<JsonTree value={child} name={isArray ? Number(key) : key} />
+			{#each entries as [field, child] (field)}
+				<JsonTree value={child} name={isArray ? Number(field) : field} />
 			{/each}
 		</div>
 		<span class="text-(--tn-fg-dark)">{close}</span>
 	</details>
 {:else}
 	<div class="pl-[0.9rem]">
-		{@render label()}{#if entries}<span class="text-(--tn-fg-dark)">{open}{close}</span>{:else}<span
-				class="break-all {tone}">{value === undefined ? "null" : JSON.stringify(value)}</span
-			>{/if}
+		{@render label()}{#if entries}<span class="text-(--tn-fg-dark)">{open}{close}</span
+			>{:else}{@render scalar(value)}{/if}
 	</div>
 {/if}

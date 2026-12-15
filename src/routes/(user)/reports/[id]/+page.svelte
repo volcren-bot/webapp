@@ -3,9 +3,10 @@
 	import JsonTree from "#lib/components/JsonTree.svelte"
 	import LogPanel from "./LogPanel.svelte"
 	import { markReportRead } from "./read"
-	import { enhance } from "$app/forms"
+	import { enhance, type SubmitFunction } from "$app/forms"
 	import {
 		agentPrompt,
+		KIND_COLORS,
 		KIND_LABELS,
 		REPORT_KINDS,
 		REPORT_STATUSES,
@@ -25,7 +26,21 @@
 			!form.message.endsWith("moved.")
 	)
 	let status = $derived(report.status)
-	let savingStatus = $state(false)
+	let kind = $derived(report.kind)
+	let target = $derived(report.target)
+	let saving = $state(false)
+	const save: SubmitFunction = () => {
+		saving = true
+		return async ({ result, update }) => {
+			await update({ reset: false })
+			if (result.type !== "success") {
+				status = report.status
+				kind = report.kind
+				target = report.target
+			}
+			saving = false
+		}
+	}
 	$effect(() => {
 		if (report.unread_message === 0) markReportRead(report.id, 0)
 	})
@@ -71,16 +86,9 @@
 				action="?/status"
 				class="w-full"
 				onchange={(e) => e.currentTarget.requestSubmit()}
-				use:enhance={() => {
-					savingStatus = true
-					return async ({ result, update }) => {
-						await update({ reset: false })
-						if (result.type !== "success") status = report.status
-						savingStatus = false
-					}
-				}}
+				use:enhance={save}
 			>
-				<fieldset class="label" disabled={savingStatus}>
+				<fieldset class="label" disabled={saving}>
 					<legend class="label-text">status</legend>
 					<div class="flex flex-wrap gap-x-6 gap-y-2">
 						{#each REPORT_STATUSES as option (option)}
@@ -88,6 +96,40 @@
 								<input type="radio" name="status" value={option} bind:group={status} />
 								{STATUS_LABELS[option]}
 							</label>
+						{/each}
+					</div>
+				</fieldset>
+			</form>
+		{/if}
+		{#if data.canMove}
+			<form
+				method="POST"
+				action="?/move"
+				class="flex w-full flex-wrap gap-x-10 gap-y-4"
+				onchange={(e) => e.currentTarget.requestSubmit()}
+				use:enhance={save}
+			>
+				<fieldset class="label" disabled={saving}>
+					<legend class="label-text">kind</legend>
+					<div class="flex flex-wrap gap-x-6 gap-y-2">
+						{#each REPORT_KINDS as option (option)}
+							<label class="flex cursor-pointer items-center gap-2" style="color: {KIND_COLORS[option]}">
+								<input type="radio" name="kind" value={option} bind:group={kind} />
+								{KIND_LABELS[option]}
+							</label>
+						{/each}
+					</div>
+				</fieldset>
+				<fieldset class="label" disabled={saving}>
+					<legend class="label-text">about</legend>
+					<div class="flex flex-wrap gap-x-6 gap-y-2">
+						{#each REPORT_TARGETS as option (option)}
+							{#if option !== "script" || report.script_id}
+								<label class="flex cursor-pointer items-center gap-2">
+									<input type="radio" name="target" value={option} bind:group={target} />
+									{TARGET_LABELS[option]}
+								</label>
+							{/if}
 						{/each}
 					</div>
 				</fieldset>
@@ -112,34 +154,6 @@
 					</select>
 				</label>
 				<button type="submit" class="btn">assign</button>
-			</form>
-		{/if}
-		{#if data.canMove}
-			<form
-				method="POST"
-				action="?/move"
-				class="flex w-full flex-col gap-2 @2xl:w-auto @2xl:flex-row @2xl:items-end"
-				use:enhance
-			>
-				<label class="label">
-					<span class="label-text">kind</span>
-					<select class="input" name="kind">
-						{#each REPORT_KINDS as kind (kind)}
-							<option value={kind} selected={kind === report.kind}>{KIND_LABELS[kind]}</option>
-						{/each}
-					</select>
-				</label>
-				<label class="label">
-					<span class="label-text">about</span>
-					<select class="input" name="target">
-						{#each REPORT_TARGETS as target (target)}
-							{#if target !== "script" || report.script_id}
-								<option value={target} selected={target === report.target}>{TARGET_LABELS[target]}</option>
-							{/if}
-						{/each}
-					</select>
-				</label>
-				<button type="submit" class="btn">move</button>
 			</form>
 		{/if}
 		{#if data.canDelete}

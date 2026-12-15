@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { fmt } from "#lib/format.svelte.js"
 	import Head from "#lib/components/Head.svelte"
 	import MultiSelect from "#lib/components/MultiSelect.svelte"
+	import ReportRows from "./ReportRows.svelte"
+	import ReportTabs from "./ReportTabs.svelte"
 	import {
 		KIND_LABELS,
 		KIND_PATHS,
 		REPORT_STATUSES,
 		REPORT_TARGETS,
-		reportSubject,
 		STATUS_COLORS,
 		STATUS_LABELS,
 		TARGET_LABELS,
@@ -18,11 +18,6 @@
 	import type { PageData } from "./bugs/$types"
 
 	const { data, kind }: { data: PageData; kind: ReportKind } = $props()
-
-	const tabs: { kind: ReportKind; label: string }[] = [
-		{ kind: "feature", label: "feature requests" },
-		{ kind: "bug", label: "bug reports" }
-	]
 
 	let search = $state<HTMLInputElement>()
 </script>
@@ -45,17 +40,7 @@
 		</p>
 	</header>
 
-	<nav class="nv-bufferline nv-tabs" aria-label="Reports">
-		{#each tabs as tab (tab.kind)}
-			{@const active = tab.kind === kind}
-			<a
-				href="{KIND_PATHS[tab.kind]}{page.url.search}"
-				class="nv-tab"
-				class:active
-				aria-current={active ? "page" : undefined}>{tab.label}</a
-			>
-		{/each}
-	</nav>
+	<ReportTabs active={kind} search={page.url.search} />
 
 	<form
 		method="GET"
@@ -102,41 +87,7 @@
 	</form>
 
 	{#if data.reports.length}
-		<ul class="flex flex-col gap-2">
-			{#each data.reports as report (report.id)}
-				{@const attachments = [
-					report.has_log && "log",
-					report.has_agent_log && "agent log",
-					report.has_snapshot && "snapshot",
-					report.has_diagnostics && "diagnostics",
-					report.has_settings && "settings"
-				].filter(Boolean)}
-				<li>
-					<a
-						href="/reports/{report.id}"
-						class="flex flex-col gap-1 rounded-md border border-(--tn-bg-hl) bg-(--tn-bg-float) px-4 py-3 text-sm text-(--tn-fg) hover:border-(--tn-blue) hover:no-underline"
-					>
-						<div class="flex flex-wrap items-baseline gap-x-3">
-							<span class="font-bold text-(--tn-blue)">{reportSubject(report)}</span>
-							{#if report.target !== "script" && report.script_title}
-								<span class="nv-dim">from {report.script_title}</span>
-							{/if}
-							{#if report.revision}<span class="nv-dim">#{report.revision}</span>{/if}
-							<span style="color: {STATUS_COLORS[report.status]}">{STATUS_LABELS[report.status]}</span>
-							<span class="nv-dim">by {report.username}</span>
-							{#if report.assignee}<span class="nv-dim">→ {report.assignee}</span>{/if}
-							<span class="nv-dim ml-auto">{fmt.dateTime(report.created_at)}</span>
-						</div>
-						<p class="truncate">
-							{report.description || "No description."}
-						</p>
-						{#if attachments.length}
-							<p class="nv-dim">{attachments.join(", ")}</p>
-						{/if}
-					</a>
-				</li>
-			{/each}
-		</ul>
+		<ReportRows reports={data.reports} />
 	{:else}
 		<p class="nv-dim">No {KIND_LABELS[kind]}s match.</p>
 	{/if}

@@ -6,48 +6,45 @@ import { errorRef } from "#lib/server/supabase.server"
 import type { Database } from "#lib/types/supabase"
 import { UUID } from "#lib/utils"
 
-export const load = async ({ params, locals: { user, supabaseServer, getProfile } }) => {
+export const load = async ({ params, parent, locals: { user, supabaseServer } }) => {
 	if (!user) redirect(303, "/auth")
 	if (!UUID.test(params.id)) error(404, "Report not found")
 
 	const feedback = supabaseServer.schema("feedback")
-	const [listed, attachments, profile] = await Promise.all([
-		feedback.rpc("list_reports", { p_id: params.id }).maybeSingle(),
+	const [{ report, role }, attachments, testers] = await Promise.all([
+		parent(),
 		feedback
 			.from("reports")
 			.select("log, agent_log, snapshot, diagnostics, settings")
 			.eq("id", params.id)
 			.maybeSingle(),
-		getProfile()
-	])
-	if (listed.error) error(500, errorRef("Could not load the report", listed.error))
-	if (attachments.error) error(500, errorRef("Could not load the report", attachments.error))
-	const report = listed.data
-	if (!report || !attachments.data) error(404, "Report not found")
-
-	const scriptReport = report.target === "script"
-	const [author, testers] = await Promise.all([
-		report.script_id
-			? supabaseServer.schema("scripts").rpc("is_author", { user_id: user.id, script_id: report.script_id })
-			: { data: false },
 		feedback.rpc("list_testers")
 	])
-	const moderator = roleAtLeast(profile?.role, "moderator")
-	const canAssign = moderator || (scriptReport && author.data === true)
+	if (attachments.error) error(500, errorRef("Could not load the report", attachments.error))
+	if (!attachments.data) error(404, "Report not found")
 
-	const { log, agent_log, diagnostics, ...rest } = attachments.data
+	const moderator = roleAtLeast(role, "moderator")
+	const author =
+		!moderator && report.target === "script" && report.script_id
+			? await supabaseServer
+					.schema("scripts")
+					.rpc("is_author", { user_id: user.id, script_id: report.script_id })
+			: null
+	const canAssign = moderator || author?.data === true
+
+	const { log, agent_log, diagnostics, settings, snapshot } = attachments.data
 	const sent = diagnostics ?? {}
 	const withRevision =
 		report.revision != null && typeof sent === "object" && !Array.isArray(sent)
 			? { revision: report.revision, ...sent }
 			: diagnostics
 	return {
-		report: { ...report, ...rest, diagnostics: withRevision },
+		attachments: { settings, snapshot, diagnostics: withRevision },
 		log: log ? parseLog(log) : null,
 		agentLog: agent_log ? parseLog(agent_log) : null,
 		canAssign,
 		canManage: canAssign || report.assigned_to === user.id,
-		canMove: roleAtLeast(profile?.role, "tester"),
+		canMove: roleAtLeast(role, "tester"),
 		canDelete: report.user_id === user.id || moderator,
 		testers: canAssign ? (testers.data ?? []) : []
 	}

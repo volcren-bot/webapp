@@ -10,7 +10,7 @@
 	let panel = $state<HTMLFormElement>()
 	let toggle = $state<HTMLButtonElement>()
 
-	const { profile, unreadMessages } = $derived(page.data)
+	const { profile, unreadMessages, unreadReports } = $derived(page.data)
 
 	// Use the destination while navigating so the tabs update on click, not after the load finishes.
 	const path = $derived(navigating.to?.url.pathname ?? page.url.pathname)
@@ -62,6 +62,16 @@
 			✉ {unreadMessages} new
 		</a>
 	{/if}
+	{#if profile && unreadReports}
+		<a
+			href="/reports/unread"
+			class="nv-tab nv-unread shrink-0 font-bold"
+			aria-label="{unreadReports} {unreadReports === 1 ? 'report' : 'reports'} with something new"
+		>
+			⚑ {unreadReports}
+			{unreadReports === 1 ? "report" : "reports"}
+		</a>
+	{/if}
 
 	<button
 		bind:this={toggle}
@@ -98,7 +108,9 @@
 				<a href="/referrals" aria-label="Open referrals page" onclick={() => (showProfile = false)}>
 					referrals
 				</a>
-				<a href="/reports" aria-label="Open reports page" onclick={() => (showProfile = false)}> reports </a>
+				<a href="/reports" aria-label="Open reports page" onclick={() => (showProfile = false)}>
+					reports{unreadReports ? ` (${unreadReports} new)` : ""}
+				</a>
 				<button
 					name="Logout"
 					aria-label="Logout"

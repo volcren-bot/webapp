@@ -26,7 +26,7 @@ export const load = async ({
 	const profile = await getProfile()
 	const cached = roleAtLeast(profile?.role, "tester") ? null : await getPublicScripts()
 	const scriptsTable = () => supabaseServer.schema("scripts").from("scripts")
-	const [official, shared, own, unread] = await Promise.all([
+	const [official, shared, own, unread, unreadReports] = await Promise.all([
 		cached
 			? null
 			: scriptsTable().select("url").eq("is_community", false).order("url").limit(MAX_SIDEBAR_SCRIPTS),
@@ -44,6 +44,12 @@ export const load = async ({
 					.from("messages")
 					.select("id", { count: "exact", head: true })
 					.is("read_at", null)
+			: null,
+		user
+			? supabaseServer
+					.schema("feedback")
+					.from("report_unread")
+					.select("report_id", { count: "exact", head: true })
 			: null
 	])
 	const urls = new Set([
@@ -62,6 +68,7 @@ export const load = async ({
 		profile,
 		sidebarScripts: scripts,
 		authoredScripts: (own?.data ?? []).map((s) => s.url),
-		unreadMessages: unread?.count ?? 0
+		unreadMessages: unread?.count ?? 0,
+		unreadReports: unreadReports?.count ?? 0
 	}
 }

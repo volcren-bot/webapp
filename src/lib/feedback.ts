@@ -4,6 +4,10 @@ type Enums = Database["feedback"]["Enums"]
 export type ReportStatus = Enums["report_status"]
 export type ReportKind = Enums["report_kind"]
 export type ReportTarget = Enums["report_target"]
+export type ListedReport = Omit<
+	Database["feedback"]["Functions"]["list_reports"]["Returns"][number],
+	"unread_message"
+> & { unread_message: number | null }
 
 /** `feedback.report_status`, in workflow order. */
 export const REPORT_STATUSES = Constants.feedback.Enums.report_status
@@ -58,6 +62,11 @@ export const isReportTarget = isOneOf(REPORT_TARGETS)
 /** What a report is about: its script's title for a script report, the target otherwise. */
 export const reportSubject = (report: { target: ReportTarget; script_title: string | null }) =>
 	report.target === "script" ? (report.script_title ?? "a script") : TARGET_LABELS[report.target]
+
+export const conversationPath = (id: string) => `/reports/${id}/conversation`
+
+export const reportPath = (report: { id: string; unread_message: number | null }) =>
+	report.unread_message ? conversationPath(report.id) : `/reports/${report.id}`
 
 const fence = (text: string) => {
 	const ticks = "`".repeat(Math.max(2, ...Array.from(text.matchAll(/`+/g), (run) => run[0].length)) + 1)

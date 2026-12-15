@@ -4,6 +4,7 @@
 	import LogPanel from "./LogPanel.svelte"
 	import { markReportRead } from "./read"
 	import { enhance, type SubmitFunction } from "$app/forms"
+	import type { parseLog } from "#lib/log"
 	import {
 		agentPrompt,
 		KIND_COLORS,
@@ -45,15 +46,22 @@
 		if (report.unread_message === 0) markReportRead(report.id, 0)
 	})
 
+	type Log = ReturnType<typeof parseLog> | null
+	const lastLines = (log: Log, wanted: number) => {
+		const entries = log?.entries ?? []
+		const count = Math.max(0, Math.floor(wanted || 0))
+		return entries.slice(Math.max(0, entries.length - count)).map((entry) => entry.stamp + entry.text)
+	}
+
 	let promptLines = $state(20)
-	const prompt = $derived.by(() => {
-		const entries = data.log?.entries ?? []
-		const count = Math.max(0, Math.floor(promptLines || 0))
-		return agentPrompt(
+	let promptAgentLines = $state(20)
+	const prompt = $derived(
+		agentPrompt(
 			{ ...report, ...data.attachments },
-			entries.slice(Math.max(0, entries.length - count)).map((entry) => entry.stamp + entry.text)
+			lastLines(data.log, promptLines),
+			lastLines(data.agentLog, promptAgentLines)
 		)
-	})
+	)
 </script>
 
 {#snippet json(title: string, value: unknown)}
@@ -198,6 +206,19 @@
 						bind:value={promptLines}
 					/>
 					<span>log lines</span>
+				</label>
+			{/if}
+			{#if data.agentLog}
+				<label class="flex items-center gap-2">
+					<span>last</span>
+					<input
+						class="input w-24"
+						type="number"
+						min="0"
+						max={data.agentLog.entries.length}
+						bind:value={promptAgentLines}
+					/>
+					<span>agent log lines</span>
 				</label>
 			{/if}
 			<span class="ml-auto"><CopyButton text={prompt} /></span>

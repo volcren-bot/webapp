@@ -82,7 +82,8 @@ export function agentPrompt(
 		settings: unknown
 		snapshot: unknown
 	},
-	logLines: string[]
+	logLines: string[],
+	agentLogLines: string[]
 ) {
 	const about = report.script_title
 		? `on the ${report.script_title} script`
@@ -98,10 +99,13 @@ export function agentPrompt(
 	for (const [intro, value] of attachments) {
 		if (value != null) parts.push(`${intro}:\n${fence(JSON.stringify(value))}`)
 	}
-	if (logLines.length)
-		parts.push(
-			`And finally, these are the last ${logLines.length} lines logged:\n${fence(logLines.join("\n"))}`
-		)
+	const logs: [string, string[]][] = [
+		["lines logged", logLines],
+		["lines of the agent's log (the agent is the DLL injected into the game client)", agentLogLines]
+	]
+	for (const [what, lines] of logs) {
+		if (lines.length) parts.push(`These are the last ${lines.length} ${what}:\n${fence(lines.join("\n"))}`)
+	}
 	parts.push(
 		"Without changing anything, explain to me what you think happened and tell me how it could be fixed."
 	)

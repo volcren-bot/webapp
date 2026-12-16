@@ -1,19 +1,6 @@
 import { redirect } from "@sveltejs/kit"
 import { usernames } from "#lib/server/admin.server"
-import { BitcartError, walletBalances } from "#lib/server/bitcart.server"
-import { errorRef, refError, requireAdmin, supabaseAdmin } from "#lib/server/supabase.server"
-
-async function wallets() {
-	try {
-		return { balances: await walletBalances() }
-	} catch (err) {
-		const message =
-			err instanceof BitcartError && err.status === 403
-				? "The webapp's Bitcart token lacks the wallet_management permission"
-				: "Could not read the balances from Bitcart"
-		return { message: errorRef(message, err) }
-	}
-}
+import { refError, requireAdmin, supabaseAdmin } from "#lib/server/supabase.server"
 
 export const load = async ({ locals }) => {
 	const auth = await requireAdmin(locals)
@@ -34,7 +21,6 @@ export const load = async ({ locals }) => {
 
 	const name = await usernames(recent.data.map((row) => row.user_id))
 	return {
-		wallets: wallets(),
 		total: summary.data.find((row) => row.month === null),
 		months: summary.data.filter((row) => row.month !== null),
 		recent: recent.data.map((row) => ({ ...row, user: name(row.user_id) }))

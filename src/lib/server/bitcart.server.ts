@@ -28,7 +28,7 @@ export interface BitcartPaymentMethod {
 	/** EUR for one coin or token, as a decimal string. */
 	rate: string
 	payment_address: string
-	/** Wallet URI (bitcoin:..., monero:..., ethereum:...), not a web page. */
+	/** Wallet URI (bitcoin:..., ethereum:...), not a web page. */
 	payment_url: string
 	lightning: boolean
 }
@@ -95,49 +95,3 @@ export const setSenderAddress = (invoiceId: string, methodId: string, address: s
 		method: "PATCH",
 		body: JSON.stringify({ id: methodId, address })
 	})
-
-const BALANCE_TIMEOUT_MS = 15_000
-
-interface BitcartWallet {
-	id: string
-	name: string
-	currency: string
-	contract: string
-	balance: string
-	error: boolean
-}
-
-export type WalletBalance = {
-	id: string
-	name: string
-	symbol: string
-	balance: number | null
-	cents: number | null
-}
-
-export async function walletBalances(): Promise<WalletBalance[]> {
-	const signal = AbortSignal.timeout(BALANCE_TIMEOUT_MS)
-	const { result } = await bitcart<{ result: BitcartWallet[] }>("wallets?limit=-1", { signal })
-
-	return Promise.all(
-		result.map(async ({ id, name, currency, contract, ...wallet }) => {
-			const read = (field: string) =>
-				bitcart<string>(`wallets/${encodeURIComponent(id)}/${field}`, { signal }).catch((err) => {
-					console.error(`Could not load ${field} of wallet ${id}`, err)
-					return null
-				})
-			const [symbol, rate] = await Promise.all([
-				contract ? read("symbol") : currency,
-				read("rate?currency=EUR")
-			])
-			const balance = currency === "xmr" || wallet.error ? null : Number(wallet.balance)
-			return {
-				id,
-				name,
-				symbol: symbol?.toUpperCase() ?? name,
-				balance,
-				cents: balance === null || rate === null ? null : Math.round(balance * Number(rate) * 100)
-			}
-		})
-	)
-}

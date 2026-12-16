@@ -61,8 +61,6 @@ Every script running at once on an account past the oldest pays `payments.config
 
 `/admin/payments` and `/admin/referrals` read their totals from `payments.payment_summary` and `payments.referral_summary`, whose row without a month or referrer is the total over all the others (see the database notes), so the page never adds up people who appear in several rows. Rows of deleted accounts show the account's id instead of a name.
 
-`/admin/payments` also lists every wallet of the Bitcart account behind `BITCART_API_TOKEN` with its confirmed balance and an estimate in EUR at Bitcart's rate (`walletBalances()`). The token needs the `wallet_management` permission besides the one for invoices. The balances are streamed, so a slow or unreachable Bitcart never holds up the page. Bitcart has no balance for Monero and reports 0, and it reports 0 with `error` set for a wallet it can't reach, so both are shown as unknown and left out of the total.
-
 ## Messages
 
 Administrators send one user a message, with optional bonus CREDIT, from `/admin/messages` (`info.send_message`; see the database notes). `/messages` is the user's inbox, the same one the loader shows through the API. Opening it marks read only the messages up to the newest one it loaded, and invalidates `app:messages`, which the root layout's unread count depends on, so the pulsing badge in the top bar clears.

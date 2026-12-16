@@ -1,7 +1,7 @@
 import { MICROCREDITS_PER_CENT, MICROCREDITS_PER_CREDIT } from "#lib/credits"
 
 export const SITE_NAME = "VOLCREN"
-export const SITE_DESCRIPTION = "Most advanced memory reading bot"
+export const SITE_DESCRIPTION = "The most advanced memory reading bot"
 
 /** Any UUID, as Postgres prints it. */
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

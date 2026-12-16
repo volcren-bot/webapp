@@ -5,6 +5,8 @@
 
 	const tabs = $derived([
 		{ href: "/admin", label: "overview" },
+		{ href: "/admin/payments", label: "payments" },
+		{ href: "/admin/referrals", label: "referrals" },
 		{ href: "/admin/adjustments", label: "adjustments" },
 		{ href: "/admin/messages", label: "messages" },
 		{ href: "/admin/applications", label: data.pending ? `applications (${data.pending})` : "applications" },
@@ -12,8 +14,8 @@
 	])
 </script>
 
-<section class="mx-auto my-8 flex w-full max-w-3xl flex-col gap-6">
-	<nav class="nv-bufferline nv-tabs" aria-label="Admin">
+<section class="mx-auto my-8 flex w-full max-w-4xl flex-col gap-6">
+	<nav class="nv-bufferline nv-tabs flex-wrap" aria-label="Admin">
 		{#each tabs as tab (tab.href)}
 			{@const active = page.url.pathname === tab.href}
 			<a href={tab.href} class="nv-tab" class:active aria-current={active ? "page" : undefined}>{tab.label}</a

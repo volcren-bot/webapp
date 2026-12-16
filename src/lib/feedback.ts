@@ -107,7 +107,7 @@ export function agentPrompt(
 		if (lines.length) parts.push(`These are the last ${lines.length} ${what}:\n${fence(lines.join("\n"))}`)
 	}
 	parts.push(
-		"Without changing anything, explain to me what you think happened and tell me how it could be fixed."
+		"Without changing anything, explain to me what you think happened and tell me how it could be fixed. If you need more log lines to understand the issue ask me for them."
 	)
 	return parts.join("\n\n")
 }

@@ -46,6 +46,16 @@
 		if (report.unread_message === 0) markReportRead(report.id, 0)
 	})
 
+	const tabs = $derived([
+		"diagnostics",
+		...(report.session_id ? ["settings"] : []),
+		...(data.log && data.attachments.snapshot ? ["game state"] : []),
+		...(data.log ? ["log"] : []),
+		...(data.agentLog ? ["agent log"] : [])
+	])
+	let picked = $state("diagnostics")
+	const tab = $derived(tabs.includes(picked) ? picked : "diagnostics")
+
 	type Log = ReturnType<typeof parseLog> | null
 	const lastLines = (log: Log, wanted: number) => {
 		const entries = log?.entries ?? []
@@ -64,20 +74,17 @@
 	)
 </script>
 
-{#snippet json(title: string, value: unknown)}
-	<div class="nv-float flex flex-col gap-2">
-		<div class="flex items-center justify-between gap-4">
-			<span class="nv-title">{title}</span>
-			{#if value}<CopyButton text={JSON.stringify(value, null, 2)} />{/if}
-		</div>
-		{#if value}
+{#snippet json(value: unknown)}
+	{#if value}
+		<div class="flex flex-col gap-2">
+			<span class="self-end"><CopyButton text={JSON.stringify(value, null, 2)} /></span>
 			<div class="max-h-[30rem] overflow-auto rounded-md bg-(--tn-bg-dark) px-3 py-2 font-mono text-sm">
 				<JsonTree {value} />
 			</div>
-		{:else}
-			<p class="nv-dim">None.</p>
-		{/if}
-	</div>
+		</div>
+	{:else}
+		<p class="nv-dim">None.</p>
+	{/if}
 {/snippet}
 
 <div class="nv-float flex flex-col gap-2">
@@ -86,13 +93,12 @@
 </div>
 
 {#if data.canManage || data.canMove || data.canDelete}
-	<div class="nv-float @container flex flex-wrap items-end gap-4">
+	<div class="nv-float flex flex-col gap-6">
 		<span class="nv-title">manage</span>
 		{#if data.canManage}
 			<form
 				method="POST"
 				action="?/status"
-				class="w-full"
 				onchange={(e) => e.currentTarget.requestSubmit()}
 				use:enhance={save}
 			>
@@ -113,7 +119,7 @@
 			<form
 				method="POST"
 				action="?/move"
-				class="flex w-full flex-wrap gap-x-10 gap-y-4"
+				class="flex flex-col gap-6"
 				onchange={(e) => e.currentTarget.requestSubmit()}
 				use:enhance={save}
 			>
@@ -143,58 +149,77 @@
 				</fieldset>
 			</form>
 		{/if}
-		{#if data.canAssign}
-			<form
-				method="POST"
-				action="?/assign"
-				class="flex w-full flex-col gap-2 @2xl:w-auto @2xl:flex-row @2xl:items-end"
-				use:enhance
-			>
-				<label class="label">
-					<span class="label-text">assigned tester</span>
-					<select class="input" name="user">
-						<option value="" selected={!report.assigned_to}>nobody</option>
-						{#each data.testers as tester (tester.id)}
-							<option value={tester.id} selected={tester.id === report.assigned_to}
-								>{tester.username} ({tester.role})</option
-							>
-						{/each}
-					</select>
-				</label>
-				<button type="submit" class="btn">assign</button>
-			</form>
-		{/if}
-		{#if data.canDelete}
-			<form
-				method="POST"
-				action="?/delete"
-				class="mx-auto @2xl:mr-0"
-				use:enhance={({ cancel }) => {
-					if (!confirm("Delete this report and its attachments?")) cancel()
-				}}
-			>
-				<button type="submit" class="btn btn-danger">delete</button>
-			</form>
+		{#if data.canAssign || data.canDelete}
+			<div class="flex flex-col gap-6 min-[30rem]:flex-row min-[30rem]:items-end">
+				{#if data.canAssign}
+					<form
+						method="POST"
+						action="?/assign"
+						class="flex min-w-0 items-end gap-2 min-[30rem]:flex-1"
+						use:enhance
+					>
+						<label class="label max-w-[24rem] min-w-0 flex-1">
+							<span class="label-text">assigned tester</span>
+							<select class="input w-full" name="user">
+								<option value="" selected={!report.assigned_to}>nobody</option>
+								{#each data.testers as tester (tester.id)}
+									<option value={tester.id} selected={tester.id === report.assigned_to}
+										>{tester.username} ({tester.role})</option
+									>
+								{/each}
+							</select>
+						</label>
+						<button type="submit" class="btn">assign</button>
+					</form>
+				{/if}
+				{#if data.canDelete}
+					<form
+						method="POST"
+						action="?/delete"
+						class="min-[30rem]:ml-auto"
+						use:enhance={({ cancel }) => {
+							if (!confirm("Delete this report and its attachments?")) cancel()
+						}}
+					>
+						<button type="submit" class="btn btn-danger">delete</button>
+					</form>
+				{/if}
+			</div>
 		{/if}
 		{#if form?.message}
-			<small class="w-full {failed ? 'text-error-400' : 'text-success-400'}">{form.message}</small>
+			<small class={failed ? "text-error-400" : "text-success-400"}>{form.message}</small>
 		{/if}
 	</div>
 {/if}
 
-{@render json("diagnostics", data.attachments.diagnostics)}
-{#if report.session_id}
-	{@render json("settings", data.attachments.settings)}
-{/if}
-{@render json("game state", data.attachments.snapshot)}
-
-<LogPanel title="log" log={data.log} />
-<LogPanel title="agent log" log={data.agentLog} />
+<div class="nv-float flex flex-col gap-4">
+	<span class="nv-title">attachments</span>
+	<div class="nv-bufferline nv-tabs" role="group" aria-label="Attachments">
+		{#each tabs as name (name)}
+			<button
+				type="button"
+				class="nv-tab cursor-pointer"
+				class:active={tab === name}
+				aria-pressed={tab === name}
+				onclick={() => (picked = name)}>{name}</button
+			>
+		{/each}
+	</div>
+	<div hidden={tab !== "diagnostics"}>{@render json(data.attachments.diagnostics)}</div>
+	<div hidden={tab !== "settings"}>{@render json(data.attachments.settings)}</div>
+	<div hidden={tab !== "game state"}>{@render json(data.attachments.snapshot)}</div>
+	{#if data.log}
+		<div hidden={tab !== "log"}><LogPanel title="log" log={data.log} /></div>
+	{/if}
+	{#if data.agentLog}
+		<div hidden={tab !== "agent log"}><LogPanel title="agent log" log={data.agentLog} /></div>
+	{/if}
+</div>
 
 {#if report.kind === "bug"}
 	<div class="nv-float flex flex-col gap-2">
 		<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-			<span class="nv-title">agent prompt</span>
+			<span class="nv-title">AI prompt</span>
 			{#if data.log}
 				<label class="flex items-center gap-2">
 					<span>last</span>

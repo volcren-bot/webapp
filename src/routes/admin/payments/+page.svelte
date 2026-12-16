@@ -4,16 +4,72 @@
 
 	const { data } = $props()
 
+	const sum = (rows: { cents: number | null }[]) => rows.reduce((total, row) => total + (row.cents ?? 0), 0)
+
 	const monthName = (month: string) =>
 		new Date(month).toLocaleDateString(fmt.locale, { month: "long", year: "numeric", timeZone: "UTC" })
 </script>
 
-<Head title="Payments" description="What users have paid for CREDIT." noindex />
+<Head title="Payments" description="What users have paid for CREDIT and what our wallets hold." noindex />
 
 <header>
 	<h1 class="text-2xl font-bold">Payments</h1>
 	<p class="nv-dim">Money received for CREDIT. Unpaid and expired invoices are left out.</p>
 </header>
+
+<section class="nv-float flex flex-col gap-3">
+	<span class="nv-title">in our wallets</span>
+	{#await data.wallets}
+		<p class="nv-dim">Asking Bitcart…</p>
+	{:then wallets}
+		{#if !wallets.balances}
+			<small class="text-error-400">{wallets.message}</small>
+		{:else if wallets.balances.length}
+			{@const missing = wallets.balances.filter((row) => row.cents === null)}
+			<span>
+				<b class="text-2xl">≈ {fmt.eur(sum(wallets.balances), true)}</b>
+				{#if missing.length}
+					<span class="nv-dim">without {missing.map((row) => row.symbol).join(", ")}</span>
+				{/if}
+			</span>
+			<table class="nv-table text-sm">
+				<thead>
+					<tr>
+						<th>Coin</th>
+						<th>Wallet</th>
+						<th>Balance</th>
+						<th>Estimate</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each wallets.balances as row (row.id)}
+						<tr>
+							<td data-label="Coin">{row.symbol}</td>
+							<td data-label="Wallet" class="break-all">{row.name}</td>
+							<td data-label="Balance">
+								{#if row.balance !== null}
+									{fmt.number(row.balance, { maximumFractionDigits: 8 })}
+								{:else}
+									<span class="nv-dim">Bitcart can't read it</span>
+								{/if}
+							</td>
+							<td data-label="Estimate" class="whitespace-nowrap">
+								{#if row.cents !== null}
+									≈ {fmt.eur(row.cents, true)}
+								{:else}
+									<span class="nv-dim">unknown</span>
+								{/if}
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+			<small class="nv-dim">Confirmed balances, at the current exchange rate.</small>
+		{:else}
+			<p class="nv-dim">Bitcart has no wallets.</p>
+		{/if}
+	{/await}
+</section>
 
 {#if data.total?.payments}
 	<section class="nv-float flex flex-col gap-1">

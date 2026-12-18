@@ -163,10 +163,17 @@
 						/>
 						<button class="btn">set</button>
 					</div>
-					<small class="nv-dim">
-						{method.symbol} payments are matched by the address they're sent from, so set the one you'll pay from
-						first. It can't be changed. Payments sent from an exchange account aren't detected.
-					</small>
+					<div class="nv-dim my-2 flex flex-col">
+						<small>
+							{method.symbol} payments are matched by the address they're sent from, so set the one you'll pay from
+							first. It can't be changed.
+						</small>
+						<small class="my-2 text-error-400">
+							Payments sent from an exchange account or certain 3rd party apps (Revolut) come from random
+							wallets and aren't detected. A payment that is sent from a wallet other than the one you add
+							above will be considered a donation and the money will be lost.
+						</small>
+					</div>
 					{#if form?.senderMessage}<small class="text-error-400">{form.senderMessage}</small>{/if}
 				</form>
 			{:else}

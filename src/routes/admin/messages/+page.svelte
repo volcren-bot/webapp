@@ -42,6 +42,11 @@
 		<input class="input" name="credits" inputmode="decimal" value={values?.credits ?? ""} />
 	</label>
 
+	<label class="flex items-center gap-2">
+		<input type="checkbox" name="conversation" checked={values?.conversation ?? false} />
+		<span>conversation <span class="nv-dim">the user can reply until you close it</span></span>
+	</label>
+
 	<button type="submit" class="btn mt-1 self-start">send</button>
 </form>
 
@@ -54,7 +59,14 @@
 					<span>
 						<span class="nv-dim">{fmt.dateTime(row.created_at)} ·</span>
 						<a class="underline" href="/admin?user={row.user_id}">{row.user}</a>:
-						{row.title}
+						{#if row.conversation}
+							<a class="underline" href="/admin/messages/{row.id}">{row.title}</a>
+						{:else}
+							{row.title}
+						{/if}
+						{#if row.newReply}
+							<span class="font-bold text-(--tn-yellow)">new reply</span>
+						{/if}
 						{#if row.microcredits > 0}
 							<span class="text-success-400">+{fmt.credits(row.microcredits)}</span>
 						{/if}
@@ -62,7 +74,9 @@
 					<small class="nv-dim"
 						>by {row.admin ?? "unknown"} · {row.read_at
 							? `read ${fmt.dateTime(row.read_at)}`
-							: "unread"}</small
+							: "unread"}{row.conversation
+							? ` · ${row.replies} ${row.replies === 1 ? "reply" : "replies"}${row.closed_at ? " · closed" : ""}`
+							: ""}</small
 					>
 				</li>
 			{/each}

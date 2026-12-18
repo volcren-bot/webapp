@@ -1,5 +1,6 @@
 import { roleAtLeast } from "#lib/scripts"
 import { getPublicScripts } from "#lib/server/scripts.server"
+import { supabaseAdmin } from "#lib/server/supabase.server"
 import { localeFrom } from "#lib/utils"
 
 const MAX_SIDEBAR_SCRIPTS = 100
@@ -26,7 +27,7 @@ export const load = async ({
 	const profile = await getProfile()
 	const cached = roleAtLeast(profile?.role, "tester") ? null : await getPublicScripts()
 	const scriptsTable = () => supabaseServer.schema("scripts").from("scripts")
-	const [official, shared, own, unread, unreadReports] = await Promise.all([
+	const [official, shared, own, unread, unreadReports, unreadReplies] = await Promise.all([
 		cached
 			? null
 			: scriptsTable().select("url").eq("is_community", false).order("url").limit(MAX_SIDEBAR_SCRIPTS),
@@ -50,6 +51,14 @@ export const load = async ({
 					.schema("feedback")
 					.from("report_unread")
 					.select("report_id", { count: "exact", head: true })
+			: null,
+		user && profile?.role === "administrator"
+			? supabaseAdmin()
+					.schema("info")
+					.from("messages")
+					.select("id", { count: "exact", head: true })
+					.eq("sent_by", user.id)
+					.not("sender_unread", "is", null)
 			: null
 	])
 	const urls = new Set([
@@ -69,6 +78,7 @@ export const load = async ({
 		sidebarScripts: scripts,
 		authoredScripts: (own?.data ?? []).map((s) => s.url),
 		unreadMessages: unread?.count ?? 0,
-		unreadReports: unreadReports?.count ?? 0
+		unreadReports: unreadReports?.count ?? 0,
+		unreadReplies: unreadReplies?.count ?? 0
 	}
 }

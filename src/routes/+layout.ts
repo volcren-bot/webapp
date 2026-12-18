@@ -16,7 +16,8 @@ export const load = async ({ data, depends }) => {
 		sidebarScripts: data.sidebarScripts,
 		authoredScripts: user === data.user ? data.authoredScripts : [],
 		unreadMessages: user === data.user ? data.unreadMessages : 0,
-		unreadReports: user === data.user ? data.unreadReports : 0
+		unreadReports: user === data.user ? data.unreadReports : 0,
+		unreadReplies: user === data.user ? data.unreadReplies : 0
 	})
 
 	if (!browser || !hydrated) {

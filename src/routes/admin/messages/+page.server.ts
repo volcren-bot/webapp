@@ -20,14 +20,18 @@ export const load = async ({ locals }) => {
 	const { data } = await supabaseAdmin()
 		.schema("info")
 		.from("messages")
-		.select("id, user_id, sent_by, title, microcredits, created_at, read_at")
-		.order("id", { ascending: false })
+		.select(
+			"id, user_id, sent_by, title, microcredits, created_at, read_at, conversation, closed_at, sender_unread, replies:message_replies(count)"
+		)
+		.order("activity", { ascending: false })
 		.limit(50)
 
 	const name = await usernames((data ?? []).flatMap((row) => [row.user_id, row.sent_by ?? []].flat()))
 	return {
-		messages: (data ?? []).map((row) => ({
+		messages: (data ?? []).map(({ replies, sender_unread, ...row }) => ({
 			...row,
+			replies: replies[0]?.count ?? 0,
+			newReply: sender_unread !== null && row.sent_by === auth.user.id,
 			user: name(row.user_id),
 			admin: row.sent_by ? name(row.sent_by) : null
 		}))
@@ -40,8 +44,9 @@ export const actions = {
 		const title = String(data.get("title") ?? "").trim()
 		const body = String(data.get("body") ?? "").trim()
 		const creditText = String(data.get("credits") ?? "").trim()
+		const conversation = data.get("conversation") === "on"
 		const microcredits = creditText ? microcreditsOf(creditText) : 0
-		const values = { user: String(data.get("user") ?? ""), title, body, credits: creditText }
+		const values = { user: String(data.get("user") ?? ""), title, body, credits: creditText, conversation }
 
 		const auth = await requireAdmin(locals)
 		if ("status" in auth) return fail(auth.status, { message: auth.message, values })
@@ -62,7 +67,8 @@ export const actions = {
 			p_user: target.id,
 			p_title: title,
 			p_body: body,
-			p_microcredits: microcredits
+			p_microcredits: microcredits,
+			p_conversation: conversation
 		})
 		if (err) return fail(500, { message: errorRef("Could not send the message", err), values })
 

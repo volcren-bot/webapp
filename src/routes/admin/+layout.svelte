@@ -8,7 +8,10 @@
 		{ href: "/admin/payments", label: "payments" },
 		{ href: "/admin/referrals", label: "referrals" },
 		{ href: "/admin/adjustments", label: "adjustments" },
-		{ href: "/admin/messages", label: "messages" },
+		{
+			href: "/admin/messages",
+			label: page.data.unreadReplies ? `messages (${page.data.unreadReplies})` : "messages"
+		},
 		{ href: "/admin/applications", label: data.pending ? `applications (${data.pending})` : "applications" },
 		{ href: "/admin/documents", label: "documents" }
 	])

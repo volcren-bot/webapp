@@ -63,7 +63,9 @@ Every script running at once on an account past the oldest pays `payments.config
 
 ## Messages
 
-Administrators send one user a message, with optional bonus CREDIT, from `/admin/messages` (`info.send_message`; see the database notes). `/messages` is the user's inbox, the same one the loader shows through the API. Opening it marks read only the messages up to the newest one it loaded, and invalidates `app:messages`, which the root layout's unread count depends on, so the pulsing badge in the top bar clears.
+Administrators send one user a message, with optional bonus CREDIT, from `/admin/messages` (`info.send_message`; see the database notes). `/messages` is the user's inbox, the same one the loader shows through the API. Opening it marks read only the messages up to the newest activity it loaded, and invalidates `app:messages`, which the root layout's unread count depends on, so the pulsing badge in the top bar clears.
+
+A message sent with Conversation takes replies: the user answers under it in the inbox, and administrators open the thread at `/admin/messages/[id]` to answer, close or reopen it. Only the administrator who sent it is told of a reply: the root layout counts their conversations with an unread reply for the top bar's badge and the admin messages tab, and opening the thread clears it up to the newest reply shown, from the browser after the page loads.
 
 ## Revision manifests
 

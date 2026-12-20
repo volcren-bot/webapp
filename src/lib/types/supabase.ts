@@ -242,6 +242,7 @@ export type Database = {
 					script_url: string
 					session_id: string
 					status: Database["feedback"]["Enums"]["report_status"]
+					status_by: string
 					target: Database["feedback"]["Enums"]["report_target"]
 					unread_message: number
 					updated_at: string

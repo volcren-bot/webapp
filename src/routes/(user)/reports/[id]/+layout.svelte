@@ -41,14 +41,18 @@
 						>{:else}{report.script_title}{/if}</span
 				>
 			{/if}
-			<span style="color: {STATUS_COLORS[report.status]}">{STATUS_LABELS[report.status]}</span>
-			<span>by <b>{report.username}</b></span>
+			<span>Created by <b>{report.username}</b></span>
 			<span class="nv-dim">{fmt.dateTime(report.created_at)}</span>
 			{#if report.assignee}<span class="nv-dim"
 					>assigned to <b class="text-(--tn-fg)">{report.assignee}</b></span
 				>{/if}
 			<UUID uuid={report.id} />
 		</div>
+		<span class="text-sm"
+			><span style="color: {STATUS_COLORS[report.status]}">{STATUS_LABELS[report.status]}</span
+			>{#if report.status_by}
+				by <b>{report.status_by}</b>{/if}</span
+		>
 	</header>
 
 	<nav class="nv-bufferline nv-tabs" aria-label="Report">

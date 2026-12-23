@@ -51,7 +51,7 @@ export const POST = async ({ request, params, url }) => {
 	if (created.error?.code === "23505") {
 		error(409, "Another revision of this script is still pending. Discard it before uploading a new one.")
 	}
-	// 23514: a community author's storage is full
+	// 23514: a community author's storage is full, or more files than scripts.config.max_revision_files
 	if (created.error?.code === "23514") error(413, created.error.message)
 	if (created.error) error(500, errorRef("Could not create the revision", created.error))
 

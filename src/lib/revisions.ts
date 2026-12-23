@@ -4,7 +4,6 @@ import { ENCRYPTION_OVERHEAD, encryptFile, encryptedSize, keyHex, newRevisionKey
 import { megabytes } from "#lib/scripts"
 import type { Database, Json } from "#lib/types/supabase"
 
-export const MAX_FILES = 500
 /** The scripts bucket allows 5 MB per object, and the encrypted file is a little larger than the plain one. */
 export const MAX_FILE_BYTES = 5 * 1024 * 1024 - ENCRYPTION_OVERHEAD
 const UPLOAD_CONCURRENCY = 6
@@ -46,7 +45,6 @@ const validFileName = (name: string) =>
 /** Why these files can't make a revision, or null when they can. */
 export function filesProblem(files: { name: string; size: number }[], locale: string) {
 	if (!files.length) return "A revision needs at least one script file."
-	if (files.length > MAX_FILES) return `At most ${MAX_FILES} files per revision.`
 	const big = files.find((f) => f.size > MAX_FILE_BYTES)
 	if (big) return `${big.name} is larger than ${megabytes(MAX_FILE_BYTES, locale)} MB.`
 	if (new Set(files.map((f) => f.name)).size !== files.length) return "File names must be unique."

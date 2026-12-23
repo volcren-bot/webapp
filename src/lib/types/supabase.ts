@@ -1336,6 +1336,7 @@ export type Database = {
 					max_community_bytes: number
 					max_community_scripts: number
 					max_open_share_codes: number
+					max_revision_files: number
 					max_share_code_days: number
 					redeem_max_failures: number
 					redeem_window_minutes: number
@@ -1350,6 +1351,7 @@ export type Database = {
 					max_community_bytes?: number
 					max_community_scripts?: number
 					max_open_share_codes?: number
+					max_revision_files?: number
 					max_share_code_days?: number
 					redeem_max_failures?: number
 					redeem_window_minutes?: number
@@ -1363,6 +1365,7 @@ export type Database = {
 					max_community_bytes?: number
 					max_community_scripts?: number
 					max_open_share_codes?: number
+					max_revision_files?: number
 					max_share_code_days?: number
 					redeem_max_failures?: number
 					redeem_window_minutes?: number

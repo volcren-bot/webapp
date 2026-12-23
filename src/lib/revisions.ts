@@ -131,11 +131,22 @@ function goalsProblem(goals: unknown) {
 
 const hasDuplicates = (list: unknown[]) => new Set(list).size !== list.length
 
+function itemsProblem(key: string, items: unknown) {
+	if (items === undefined) return null
+	if (!Array.isArray(items)) return `announcements.${key} must be a list.`
+	if (items.length > MAX_ANNOUNCED_DROPS)
+		return `announcements.${key} has more than ${MAX_ANNOUNCED_DROPS} items.`
+	if (!items.every((id) => Number.isInteger(id) && id >= 1 && id <= MAX_ITEM_ID))
+		return `announcements.${key} holds item ids, whole numbers from 1.`
+	if (hasDuplicates(items)) return `announcements.${key} lists an item twice.`
+	return null
+}
+
 function announcementsProblem(announcements: unknown) {
 	if (!isObject(announcements)) return "announcements must be an object."
-	const unknown = Object.keys(announcements).find((key) => key !== "skills" && key !== "drops")
+	const unknown = Object.keys(announcements).find((key) => !["skills", "drops", "uniques"].includes(key))
 	if (unknown) return `unknown key "announcements.${unknown}".`
-	const { skills, drops } = announcements
+	const { skills, drops, uniques } = announcements
 	if (skills !== undefined) {
 		if (!Array.isArray(skills)) return "announcements.skills must be a list."
 		const bad = skills.find((skill) => typeof skill !== "string" || !SKILLS.includes(skill.toLowerCase()))
@@ -143,14 +154,10 @@ function announcementsProblem(announcements: unknown) {
 		if (hasDuplicates(skills.map((skill: string) => skill.toLowerCase())))
 			return "announcements.skills lists a skill twice."
 	}
-	if (drops !== undefined) {
-		if (!Array.isArray(drops)) return "announcements.drops must be a list."
-		if (drops.length > MAX_ANNOUNCED_DROPS)
-			return `announcements.drops has more than ${MAX_ANNOUNCED_DROPS} items.`
-		if (!drops.every((id) => Number.isInteger(id) && id >= 1 && id <= MAX_ITEM_ID))
-			return "announcements.drops holds item ids, whole numbers from 1."
-		if (hasDuplicates(drops)) return "announcements.drops lists an item twice."
-	}
+	const problem = itemsProblem("drops", drops) ?? itemsProblem("uniques", uniques)
+	if (problem) return problem
+	if (Array.isArray(drops) && Array.isArray(uniques) && drops.some((id) => uniques.includes(id)))
+		return "announcements lists an item in both drops and uniques."
 	return null
 }
 

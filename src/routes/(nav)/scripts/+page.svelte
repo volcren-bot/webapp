@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { fmt } from "#lib/format.svelte.js"
 	import Head from "#lib/components/Head.svelte"
+	import MultiSelect from "#lib/components/MultiSelect.svelte"
 	import ScriptBadges from "#lib/components/ScriptBadges.svelte"
 	import Price from "#lib/components/Price.svelte"
 	import { enhance } from "$app/forms"
@@ -96,15 +97,18 @@
 			<button type="submit" class="btn"><Search class="size-4 shrink-0" /> search</button>
 		</div>
 		<div class="flex flex-wrap items-end gap-3">
-			<label class="label min-w-0 grow basis-40">
-				<span class="label-text">category</span>
-				<select class="input w-full" name="category">
-					<option value="">any</option>
-					{#each CATEGORIES as category (category)}
-						<option value={category} selected={filters.category === category}>{category}</option>
-					{/each}
-				</select>
-			</label>
+			<MultiSelect
+				name="category"
+				label="category"
+				options={CATEGORIES.map((category) => ({ value: category, label: category }))}
+				selected={filters.categories ?? []}
+			/>
+			<MultiSelect
+				name="author"
+				label="author"
+				options={data.authors.map((author) => ({ value: author.id, label: author.name }))}
+				selected={filters.author ?? []}
+			/>
 			<label class="label min-w-0 grow basis-40">
 				<span class="label-text">type</span>
 				<select class="input w-full" name="type">
@@ -123,18 +127,6 @@
 				<input type="checkbox" name="queueable" value="1" checked={filters.queueable} />
 				<span>queueable</span>
 			</label>
-			{#if filters.author}
-				<label class="flex h-[2.25em] cursor-pointer items-center gap-2" title="Untick to show every author">
-					<input type="checkbox" name="author" value={filters.author} checked />
-					<span>by {filters.authorName ?? "this author"}</span>
-				</label>
-			{/if}
-			{#if profile}
-				<label class="flex h-[2.25em] cursor-pointer items-center gap-2">
-					<input type="checkbox" name="mine" value="1" checked={filters.mine} />
-					<span>mine</span>
-				</label>
-			{/if}
 			{#if data.canBrowseCommunity}
 				<label
 					class="flex h-[2.25em] cursor-pointer items-center gap-2"

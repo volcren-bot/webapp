@@ -71,7 +71,11 @@
 			</div>
 			<div>
 				<dt class="nv-dim flex items-center gap-1"><User class="size-4 shrink-0" /> author</dt>
-				<dd><a href="/scripts?author={script.authorId}">{script.author}</a></dd>
+				<dd>
+					<a href="/scripts?author={script.authorId}{script.community ? '&community=1' : ''}"
+						>{script.author}</a
+					>
+				</dd>
 			</div>
 			<div>
 				<dt class="nv-dim flex items-center gap-1"><FileCode class="size-4 shrink-0" /> revision</dt>

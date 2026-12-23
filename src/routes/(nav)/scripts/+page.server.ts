@@ -4,7 +4,6 @@ import { getPublicScripts, type CachedScript } from "#lib/server/scripts.server"
 import { createLimiter } from "#lib/server/ratelimit.server"
 import { errorRef } from "#lib/server/supabase.server"
 import type { Database } from "#lib/types/supabase"
-import { likeEscape, UUID } from "#lib/utils"
 
 const MAX_LISTED = 500
 
@@ -42,37 +41,25 @@ const REDEEM_ERRORS: Record<string, string> = {
 }
 
 export const load = async ({ url, locals: { supabaseServer, user, getProfile } }) => {
-	const q = url.searchParams.get("q")?.trim().toLowerCase() ?? ""
-	const category = CATEGORIES.find((c) => c === url.searchParams.get("category"))
-	const type = TYPES.find((t) => t === url.searchParams.get("type"))
-	const mine = url.searchParams.get("mine") === "1" && user != null
-	const authorParam = url.searchParams.get("author")?.toLowerCase() ?? ""
-	const author = UUID.test(authorParam) ? authorParam : undefined
-	const queueable = url.searchParams.get("queueable") === "1"
+	const params = url.searchParams
+	const q = params.get("q")?.trim().toLowerCase() ?? ""
+	const categories = CATEGORIES.filter((c) => params.getAll("category").includes(c))
+	const type = TYPES.find((t) => t === params.get("type"))
+	const wantedAuthors = new Set(params.getAll("author").map((a) => a.toLowerCase()))
+	const queueable = params.get("queueable") === "1"
 	const profile = await getProfile()
 	// Testers see every community script, so they get their own filter instead of having the list flooded
 	const canBrowseCommunity = roleAtLeast(profile?.role, "tester")
-	const community = url.searchParams.get("community") === "1" && canBrowseCommunity
+	const community = params.get("community") === "1" && canBrowseCommunity
 
-	// Inner joins drop scripts missing either row, and let the filters run in the database.
-	const base = () => {
-		let query = supabaseServer
+	// Inner joins drop scripts missing either row.
+	const base = () =>
+		supabaseServer
 			.schema("scripts")
 			.from("scripts")
 			.select(
 				"id, url, title, description, published, is_community, is_granted, author_banned, metadata!inner(type, categories, stage, price), protected!inner(author, revision, updated_at, queueable)"
 			)
-		if (q) {
-			const pattern = `"%${likeEscape(q).replace(/["\\]/g, "\\$&")}%"`
-			query = query.or(`title.ilike.${pattern},description.ilike.${pattern}`)
-		}
-		if (category) query = query.contains("metadata.categories", [category])
-		if (type) query = query.eq("metadata.type", type)
-		if (mine) query = query.eq("protected.author", user.id)
-		if (author) query = query.eq("protected.author", author)
-		if (queueable) query = query.eq("protected.queueable", true)
-		return query
-	}
 
 	// Row level security decides what the user sees; testers and up read the database, everyone else gets public scripts from the cache plus their shared and own ones.
 	const cached = community || canBrowseCommunity ? null : await getPublicScripts()
@@ -96,29 +83,22 @@ export const load = async ({ url, locals: { supabaseServer, user, getProfile } }
 			scripts: [],
 			error: errorRef("Could not load the scripts", err),
 			filters: {},
+			authors: [],
 			canBrowseCommunity
 		}
 
 	// The cached scripts go first so that a row from the database (which knows if it is shared) wins
 	const names = new Map<string, string>()
 	const found = new Map<string, ListedScript>()
-	const matches = (s: CachedScript) =>
-		s.title.toLowerCase().includes(q) || s.description.toLowerCase().includes(q)
 	for (const s of cached ?? []) {
-		if (q && !matches(s)) continue
-		if (category && !s.metadata.categories.includes(category)) continue
-		if (type && s.metadata.type !== type) continue
-		if (mine && s.protected.author !== user?.id) continue
-		if (author && s.protected.author !== author) continue
-		if (queueable && !s.protected.queueable) continue
 		found.set(s.id, listed(s))
 		names.set(s.id, s.author)
 	}
 	for (const r of results) for (const s of r.data ?? []) found.set(s.id, s)
-	const data = [...found.values()]
+	const visible = [...found.values()]
 
 	// Profiles are private: author names come from get_authors, keyed by script
-	const unnamed = data.filter((s) => !names.has(s.id)).map((s) => s.id)
+	const unnamed = visible.filter((s) => !names.has(s.id)).map((s) => s.id)
 	if (unnamed.length) {
 		const { data: authors } = await supabaseServer
 			.schema("scripts")
@@ -126,7 +106,21 @@ export const load = async ({ url, locals: { supabaseServer, user, getProfile } }
 		for (const a of authors ?? []) names.set(a.script_id, a.username)
 	}
 
-	const scripts = data
+	const authorNames = new Map(visible.map((s) => [s.protected.author, names.get(s.id) ?? "unknown"]))
+	const authors = [...authorNames]
+		.map(([id, name]) => ({ id, name }))
+		.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }))
+	const author = authors.filter((a) => wantedAuthors.has(a.id)).map((a) => a.id)
+
+	const shown = (s: ListedScript) =>
+		(!q || s.title.toLowerCase().includes(q) || s.description.toLowerCase().includes(q)) &&
+		(!categories.length || categories.some((c) => s.metadata.categories.includes(c))) &&
+		(!type || s.metadata.type === type) &&
+		(!author.length || author.includes(s.protected.author)) &&
+		(!queueable || s.protected.queueable)
+
+	const scripts = visible
+		.filter(shown)
 		.sort((a, b) => b.protected.updated_at.localeCompare(a.protected.updated_at))
 		.slice(0, MAX_LISTED)
 		.map((s) => ({
@@ -148,12 +142,11 @@ export const load = async ({ url, locals: { supabaseServer, user, getProfile } }
 			authorBanned: s.author_banned === true
 		}))
 
-	const authorName = author ? names.get(data.find((s) => s.protected.author === author)?.id ?? "") : undefined
-
 	return {
 		scripts,
 		error: null,
-		filters: { q, category, type, mine, community, queueable, author, authorName },
+		filters: { q, categories, type, community, queueable, author },
+		authors,
 		canBrowseCommunity
 	}
 }

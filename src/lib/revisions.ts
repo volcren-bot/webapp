@@ -4,7 +4,7 @@ import { ENCRYPTION_OVERHEAD, encryptFile, encryptedSize, keyHex, newRevisionKey
 import { megabytes } from "#lib/scripts"
 import type { Database, Json } from "#lib/types/supabase"
 
-export const MAX_FILES = 50
+export const MAX_FILES = 500
 /** The scripts bucket allows 5 MB per object, and the encrypted file is a little larger than the plain one. */
 export const MAX_FILE_BYTES = 5 * 1024 * 1024 - ENCRYPTION_OVERHEAD
 const UPLOAD_CONCURRENCY = 6

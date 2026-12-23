@@ -66,7 +66,7 @@
 		</p>
 	{/if}
 	{#if data.termsAccepted}
-		<RevisionUpload id={script.id} />
+		<RevisionUpload id={script.id} maxFiles={data.maxFiles} />
 	{:else}
 		<p class="text-(--tn-orange)">
 			Accept the current <a href="/account/terms?next={encodeURIComponent(page.url.pathname)}"

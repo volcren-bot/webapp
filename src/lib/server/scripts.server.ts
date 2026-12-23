@@ -4,6 +4,25 @@ import { supabaseAdmin } from "./supabase.server"
 
 type ScriptTables = Database["scripts"]["Tables"]
 
+const CONFIG_CACHE_MS = 60_000
+let maxFilesCache: { value: number; until: number } | null = null
+
+/** scripts.config.max_revision_files, cached for a minute; on a failed read the last value, or null if there is none. */
+export async function maxRevisionFiles() {
+	if (maxFilesCache && maxFilesCache.until > Date.now()) return maxFilesCache.value
+	const { data, error } = await supabaseAdmin()
+		.schema("scripts")
+		.from("config")
+		.select("max_revision_files")
+		.single()
+	if (error) {
+		console.error("Could not load scripts.config", error)
+		return maxFilesCache?.value ?? null
+	}
+	maxFilesCache = { value: data.max_revision_files, until: Date.now() + CONFIG_CACHE_MS }
+	return data.max_revision_files
+}
+
 /** A script anyone may see: official, published, at stage beta or stable, with a live revision that passed the script check and an author in good standing. */
 export type CachedScript = Pick<
 	ScriptTables["scripts"]["Row"],

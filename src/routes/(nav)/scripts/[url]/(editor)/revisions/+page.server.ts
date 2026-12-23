@@ -1,6 +1,6 @@
 import { fail } from "@sveltejs/kit"
 import { newDeployToken } from "#lib/server/deploy.server"
-import { refreshScript } from "#lib/server/scripts.server"
+import { maxRevisionFiles, refreshScript } from "#lib/server/scripts.server"
 import { communityUsage } from "#lib/server/account.server"
 import { announceScript } from "#lib/server/discord.server"
 import { errorRef } from "#lib/server/supabase.server"
@@ -38,7 +38,7 @@ export const load = async ({ parent, url, locals: { supabaseServer, user } }) =>
 	const page = Math.min(Math.max(Number.parseInt(url.searchParams.get("page") ?? "", 10) || 1, 1), MAX_PAGE)
 	const from = (page - 1) * PER_PAGE
 
-	const [versions, usage, termsAccepted, release, tokens] = await Promise.all([
+	const [versions, usage, termsAccepted, release, tokens, maxFiles] = await Promise.all([
 		scripts
 			.from("versions")
 			.select(
@@ -55,7 +55,8 @@ export const load = async ({ parent, url, locals: { supabaseServer, user } }) =>
 			.from("deploy_tokens")
 			.select("id, name, created_at, last_used_at")
 			.eq("script_id", script.id)
-			.order("created_at")
+			.order("created_at"),
+		maxRevisionFiles()
 	])
 
 	return {
@@ -72,7 +73,8 @@ export const load = async ({ parent, url, locals: { supabaseServer, user } }) =>
 		page,
 		usage,
 		termsAccepted,
-		tokens: tokens.data ?? []
+		tokens: tokens.data ?? [],
+		maxFiles
 	}
 }
 

@@ -18,7 +18,7 @@
 	} from "#lib/revisions"
 	import type { Json } from "#lib/types/supabase"
 
-	let { id }: { id: string } = $props()
+	let { id, maxFiles }: { id: string; maxFiles: number | null } = $props()
 
 	let chosenFiles = $state<File[]>([])
 	let files = $state<File[]>([])
@@ -35,7 +35,7 @@
 	const problem = $derived(
 		manifestProblem ??
 			changelogProblem(changelog) ??
-			(chosenFiles.length ? filesProblem(files, fmt.locale) : null)
+			(chosenFiles.length ? filesProblem(files, fmt.locale, maxFiles) : null)
 	)
 	const queueable = $derived(
 		typeof manifest === "object" &&

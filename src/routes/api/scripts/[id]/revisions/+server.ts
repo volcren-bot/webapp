@@ -10,7 +10,7 @@ import {
 } from "#lib/revisions"
 import { hashDeployToken } from "#lib/server/deploy.server"
 import { announceScript } from "#lib/server/discord.server"
-import { refreshScript } from "#lib/server/scripts.server"
+import { maxRevisionFiles, refreshScript } from "#lib/server/scripts.server"
 import { errorRef, supabaseAdmin } from "#lib/server/supabase.server"
 import { localeFrom, UUID } from "#lib/utils"
 
@@ -41,7 +41,7 @@ export const POST = async ({ request, params, url }) => {
 		typeof entryField === "string" && entryField ? entryField : files.length === 1 ? names[0] : null
 	if (!entry) error(400, 'A revision with several files needs an "entry" field naming the file to run.')
 	if (!names.includes(entry)) error(400, `The entry file ${entry} is not one of the uploaded files.`)
-	const problem = filesProblem(files, localeFrom(request))
+	const problem = filesProblem(files, localeFrom(request), await maxRevisionFiles())
 	if (problem) error(400, problem)
 	const changelog = readChangelog(form?.get("changelog"))
 	const changelogTooLong = changelogProblem(changelog)

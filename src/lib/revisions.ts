@@ -42,9 +42,14 @@ const validFileName = (name: string) =>
 	name.length <= 200 &&
 	name.split("/").every((part) => /^[A-Za-z0-9_.-]+$/.test(part) && part !== "." && part !== "..")
 
-/** Why these files can't make a revision, or null when they can. */
-export function filesProblem(files: { name: string; size: number }[], locale: string) {
+/** Why these files can't make a revision, or null when they can. maxFiles is scripts.config.max_revision_files, null when unknown. */
+export function filesProblem(
+	files: { name: string; size: number }[],
+	locale: string,
+	maxFiles: number | null
+) {
 	if (!files.length) return "A revision needs at least one script file."
+	if (maxFiles !== null && files.length > maxFiles) return `At most ${maxFiles} files per revision.`
 	const big = files.find((f) => f.size > MAX_FILE_BYTES)
 	if (big) return `${big.name} is larger than ${megabytes(MAX_FILE_BYTES, locale)} MB.`
 	if (new Set(files.map((f) => f.name)).size !== files.length) return "File names must be unique."

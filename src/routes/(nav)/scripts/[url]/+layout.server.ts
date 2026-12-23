@@ -89,6 +89,7 @@ export const load = async ({ params, locals: { supabaseServer, user, getProfile 
 			createdAt: info.created_at,
 			updatedAt: info.updated_at,
 			author: cached?.author ?? author?.data?.username ?? "unknown",
+			authorId: info.author,
 			community: script.is_community === true,
 			granted: cached ? grant?.data != null : script.is_granted === true,
 			authorBanned: script.author_banned === true

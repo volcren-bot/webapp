@@ -123,6 +123,12 @@
 				<input type="checkbox" name="queueable" value="1" checked={filters.queueable} />
 				<span>queueable</span>
 			</label>
+			{#if filters.author}
+				<label class="flex h-[2.25em] cursor-pointer items-center gap-2" title="Untick to show every author">
+					<input type="checkbox" name="author" value={filters.author} checked />
+					<span>by {filters.authorName ?? "this author"}</span>
+				</label>
+			{/if}
 			{#if profile}
 				<label class="flex h-[2.25em] cursor-pointer items-center gap-2">
 					<input type="checkbox" name="mine" value="1" checked={filters.mine} />

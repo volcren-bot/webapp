@@ -102,7 +102,7 @@ Bitcart matches ETH and token payments only by the sender, so for those methods 
 
 ## Script pages
 
-`/scripts/[url]` is what every visitor sees. The author and moderators also get the editor tabs under `(editor)/`, whose layout answers 404 to anyone else so a tab never confirms a hidden script exists. Each tab loads only its own data and owns its form actions, which still rely on row level security rather than the guard. A share recipient removes their own access from the public page, so `revokeGrant` lives in `script.server.ts` and both the page and the sharing tab export it.
+`/scripts/[url]` is what every visitor sees. Its author name links to `/scripts?author=<author id>`, which lists only the scripts by that author the viewer can see; the filter takes the id because usernames aren't unique. The author and moderators also get the editor tabs under `(editor)/`, whose layout answers 404 to anyone else so a tab never confirms a hidden script exists. Each tab loads only its own data and owns its form actions, which still rely on row level security rather than the guard. A share recipient removes their own access from the public page, so `revokeGrant` lives in `script.server.ts` and both the page and the sharing tab export it.
 
 ## Keyboard navigation
 

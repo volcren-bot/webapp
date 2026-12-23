@@ -4,7 +4,7 @@ import { getPublicScripts, type CachedScript } from "#lib/server/scripts.server"
 import { createLimiter } from "#lib/server/ratelimit.server"
 import { errorRef } from "#lib/server/supabase.server"
 import type { Database } from "#lib/types/supabase"
-import { likeEscape } from "#lib/utils"
+import { likeEscape, UUID } from "#lib/utils"
 
 const MAX_LISTED = 500
 
@@ -46,6 +46,8 @@ export const load = async ({ url, locals: { supabaseServer, user, getProfile } }
 	const category = CATEGORIES.find((c) => c === url.searchParams.get("category"))
 	const type = TYPES.find((t) => t === url.searchParams.get("type"))
 	const mine = url.searchParams.get("mine") === "1" && user != null
+	const authorParam = url.searchParams.get("author")?.toLowerCase() ?? ""
+	const author = UUID.test(authorParam) ? authorParam : undefined
 	const queueable = url.searchParams.get("queueable") === "1"
 	const profile = await getProfile()
 	// Testers see every community script, so they get their own filter instead of having the list flooded
@@ -67,6 +69,7 @@ export const load = async ({ url, locals: { supabaseServer, user, getProfile } }
 		if (category) query = query.contains("metadata.categories", [category])
 		if (type) query = query.eq("metadata.type", type)
 		if (mine) query = query.eq("protected.author", user.id)
+		if (author) query = query.eq("protected.author", author)
 		if (queueable) query = query.eq("protected.queueable", true)
 		return query
 	}
@@ -106,6 +109,7 @@ export const load = async ({ url, locals: { supabaseServer, user, getProfile } }
 		if (category && !s.metadata.categories.includes(category)) continue
 		if (type && s.metadata.type !== type) continue
 		if (mine && s.protected.author !== user?.id) continue
+		if (author && s.protected.author !== author) continue
 		if (queueable && !s.protected.queueable) continue
 		found.set(s.id, listed(s))
 		names.set(s.id, s.author)
@@ -144,10 +148,12 @@ export const load = async ({ url, locals: { supabaseServer, user, getProfile } }
 			authorBanned: s.author_banned === true
 		}))
 
+	const authorName = author ? names.get(data.find((s) => s.protected.author === author)?.id ?? "") : undefined
+
 	return {
 		scripts,
 		error: null,
-		filters: { q, category, type, mine, community, queueable },
+		filters: { q, category, type, mine, community, queueable, author, authorName },
 		canBrowseCommunity
 	}
 }

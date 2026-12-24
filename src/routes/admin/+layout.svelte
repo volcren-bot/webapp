@@ -7,6 +7,7 @@
 		{ href: "/admin", label: "overview" },
 		{ href: "/admin/payments", label: "payments" },
 		{ href: "/admin/referrals", label: "referrals" },
+		{ href: "/admin/ratings", label: "ratings" },
 		{ href: "/admin/adjustments", label: "adjustments" },
 		{
 			href: "/admin/messages",

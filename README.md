@@ -61,6 +61,8 @@ Every script running at once on an account past the oldest pays `payments.config
 
 `/admin/payments` and `/admin/referrals` read their totals from `payments.payment_summary` and `payments.referral_summary`, whose row without a month or referrer is the total over all the others (see the database notes), so the page never adds up people who appear in several rows. Rows of deleted accounts show the account's id instead of a name.
 
+`/admin/ratings` lists every script, hidden ones included, with its average from `feedback.script_scores`.
+
 ## Messages
 
 Administrators send one user a message, with optional bonus CREDIT, from `/admin/messages` (`info.send_message`; see the database notes). `/messages` is the user's inbox, the same one the loader shows through the API. Opening it marks read only the messages up to the newest activity it loaded, and invalidates `app:messages`, which the root layout's unread count depends on, so the pulsing badge in the top bar clears.

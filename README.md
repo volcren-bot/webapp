@@ -104,13 +104,15 @@ Bitcart matches ETH and token payments only by the sender, so for those methods 
 
 ## Script pages
 
-`/scripts/[url]` is what every visitor sees. Its author name links to `/scripts?author=<author id>` (with `community=1` for a community script, so a tester lands where that author's scripts are), which preselects that author in the list's author filter. The list loads every script the viewer can see and filters them on the server, so the author dropdown names every author of those scripts whatever else is picked; the filter takes ids because usernames aren't unique, and an id with no visible script is ignored. Picking several authors or categories shows scripts that match any of them. The author and moderators also get the editor tabs under `(editor)/`, whose layout answers 404 to anyone else so a tab never confirms a hidden script exists. Each tab loads only its own data and owns its form actions, which still rely on row level security rather than the guard. A share recipient removes their own access from the public page, so `revokeGrant` lives in `script.server.ts` and both the page and the sharing tab export it.
+A script with the `quests` category belongs to `/quests` and every other script to `/scripts` (`src/lib/sections.ts`), whatever other categories it has. Both sections are the same routes under `[section=section]`, and each list leaves the other's scripts out. A script opened under the wrong section redirects to its own, so links that don't know the category (Discord posts, credit history) can always use `/scripts/<url>`. That redirect is a 303 because the author can change the category, and a cached permanent one would then loop.
+
+`/scripts/[url]` is what every visitor sees. Its author name links to `/scripts?author=<author id>` (with `community=1` for a community script, so a tester lands where that author's scripts are), which preselects that author in the list's author filter. The list loads every script the viewer can see and filters them on the server, so the author dropdown names every author in that section whatever else is picked; the filter takes ids because usernames aren't unique, and an id with no visible script is ignored. Picking several authors or categories shows scripts that match any of them. The author and moderators also get the editor tabs under `(editor)/`, whose layout answers 404 to anyone else so a tab never confirms a hidden script exists. Each tab loads only its own data and owns its form actions, which still rely on row level security rather than the guard. A share recipient removes their own access from the public page, so `revokeGrant` lives in `script.server.ts` and both the page and the sharing tab export it.
 
 ## Keyboard navigation
 
 Every `+page.svelte` is found at build time (`src/lib/routes.ts`) and nested by URL into one tree, so a new page
 is reachable the moment its file exists. The root layout builds the tree for the current viewer (member-only,
-contributor-only and admin-only pages are left out, the viewer's scripts are added under `/scripts`, with the
+contributor-only and admin-only pages are left out, the viewer's scripts are added under `/scripts` or `/quests`, with the
 editor tabs (`SCRIPT_TABS`) under the ones they author) and the
 sidebar, the key sequences and the cheat sheet all render from it. A folder with pages below it but no page of its
 own still gets a node, so its `+page.server.ts` has to redirect (`/install` picks the visitor's OS). Siblings are sorted by name, except `/scripts/new`, which always

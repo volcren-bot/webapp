@@ -1,4 +1,5 @@
 import { faqs } from "./faqs"
+import { SECTIONS } from "./sections"
 
 /** One page in the route tree. `key` is unique among its siblings and empty once a level runs out of keys. */
 export type RouteNode = {
@@ -12,8 +13,13 @@ type Viewer = { member: boolean; contributor: boolean; admin: boolean; scripts: 
 
 export const SCRIPT_TABS = ["revisions", "settings", "sharing", "feedback"] as const
 
+const SECTION_PARAM = "[section=section]"
+
 // Every static page. Route groups like (nav) are not part of the URL.
 const PAGES = Object.keys(import.meta.glob("/src/routes/**/+page.svelte"))
+	.flatMap((path) =>
+		path.includes(SECTION_PARAM) ? SECTIONS.map((section) => path.replace(SECTION_PARAM, section)) : [path]
+	)
 	.map((path) => ({
 		href:
 			path
@@ -73,8 +79,8 @@ export function routeTree(viewer: Viewer): RouteNode {
 				(viewer.contributor || !CONTRIBUTOR_ONLY.includes(href)) &&
 				(viewer.admin || !ADMIN_ONLY.some((root) => href === root || href.startsWith(`${root}/`)))
 		).map(({ href }) => href),
-		...viewer.scripts.map((url) => `/scripts/${url}`),
-		...viewer.authored.flatMap((url) => SCRIPT_TABS.map((tab) => `/scripts/${url}/${tab}`))
+		...viewer.scripts,
+		...viewer.authored.flatMap((path) => SCRIPT_TABS.map((tab) => `${path}/${tab}`))
 	]
 	const nodes = new Map<string, RouteNode>()
 	const add = (href: string): RouteNode => {

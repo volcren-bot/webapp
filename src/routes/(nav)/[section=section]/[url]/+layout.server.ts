@@ -1,5 +1,6 @@
 import { error, redirect } from "@sveltejs/kit"
 import { roleAtLeast } from "#lib/scripts"
+import { sectionOf } from "#lib/sections"
 import { getPublicScript } from "#lib/server/scripts.server"
 import type { Database } from "#lib/types/supabase"
 
@@ -24,7 +25,7 @@ type ScriptPage = Pick<
 	> | null
 }
 
-export const load = async ({ params, locals: { supabaseServer, user, getProfile } }) => {
+export const load = async ({ params, url, locals: { supabaseServer, user, getProfile } }) => {
 	const scripts = supabaseServer.schema("scripts")
 	const profile = await getProfile()
 
@@ -52,12 +53,16 @@ export const load = async ({ params, locals: { supabaseServer, user, getProfile 
 			.eq("slug", params.url)
 			.maybeSingle()
 		const current = old?.scripts?.url
-		if (current && current !== params.url) redirect(301, `/scripts/${current}`)
+		if (current && current !== params.url) redirect(301, `/${params.section}/${current}`)
 	}
 
 	const metadata = script?.metadata
 	const info = script?.protected
 	if (!script || !metadata || !info) error(404, "Script not found")
+
+	const section = sectionOf(metadata.categories)
+	if (section !== params.section)
+		redirect(303, `/${section}${url.pathname.slice(params.section.length + 1)}${url.search}`)
 
 	const own = user != null && info.author === user.id
 	const staff = roleAtLeast(profile?.role, "moderator")

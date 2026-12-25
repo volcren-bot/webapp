@@ -3,6 +3,7 @@ import { message, superValidate } from "sveltekit-superforms"
 import { zod4 } from "sveltekit-superforms/adapters"
 import { scriptSchema } from "#lib/schemas"
 import { roleAtLeast } from "#lib/scripts"
+import { scriptPath, sectionOf } from "#lib/sections"
 import { refreshScript } from "#lib/server/scripts.server"
 import { announceScript } from "#lib/server/discord.server"
 import { errorRef, supabaseAdmin } from "#lib/server/supabase.server"
@@ -56,8 +57,9 @@ export const actions = {
 		await refreshScript(id)
 		await announceScript(id, url.origin)
 
-		const { data: renamed } = await scripts.from("scripts").select("url").eq("id", id).single()
-		if (renamed && renamed.url !== params.url) redirect(303, `/scripts/${renamed.url}/settings`)
+		const { data: saved } = await scripts.from("scripts").select("url").eq("id", id).single()
+		if (saved && (saved.url !== params.url || sectionOf(categories) !== params.section))
+			redirect(303, `${scriptPath(saved.url, categories)}/settings`)
 
 		return message(form, "Saved.")
 	},
@@ -96,7 +98,7 @@ export const actions = {
 			return fail(500, { message: errorRef("Could not delete the script", e) })
 		}
 		await refreshScript(scriptId)
-		redirect(303, "/scripts")
+		redirect(303, `/${params.section}`)
 	}
 }
 

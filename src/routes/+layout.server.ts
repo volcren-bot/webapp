@@ -1,9 +1,12 @@
 import { roleAtLeast } from "#lib/scripts"
-import { getPublicScripts } from "#lib/server/scripts.server"
+import { scriptPath } from "#lib/sections"
+import { getPublicScripts, type CachedScript } from "#lib/server/scripts.server"
 import { supabaseAdmin } from "#lib/server/supabase.server"
 import { localeFrom } from "#lib/utils"
 
-const MAX_SIDEBAR_SCRIPTS = 100
+const MAX_SIDEBAR_SCRIPTS = 500
+
+type SidebarScript = Pick<CachedScript, "url"> & { metadata: Pick<CachedScript["metadata"], "categories"> }
 
 export const load = async ({
 	locals: { safeGetSession, getProfile, supabaseServer },
@@ -30,14 +33,27 @@ export const load = async ({
 	const [official, shared, own, unread, unreadReports, unreadReplies] = await Promise.all([
 		cached
 			? null
-			: scriptsTable().select("url").eq("is_community", false).order("url").limit(MAX_SIDEBAR_SCRIPTS),
-		user ? scriptsTable().select("url").eq("is_granted", true).order("url").limit(MAX_SIDEBAR_SCRIPTS) : null,
+			: scriptsTable()
+					.select("url, metadata!inner(categories)")
+					.eq("is_community", false)
+					.order("url")
+					.limit(MAX_SIDEBAR_SCRIPTS)
+					.overrideTypes<SidebarScript[], { merge: false }>(),
 		user
 			? scriptsTable()
-					.select("url, protected!inner(author)")
+					.select("url, metadata!inner(categories)")
+					.eq("is_granted", true)
+					.order("url")
+					.limit(MAX_SIDEBAR_SCRIPTS)
+					.overrideTypes<SidebarScript[], { merge: false }>()
+			: null,
+		user
+			? scriptsTable()
+					.select("url, metadata!inner(categories), protected!inner(author)")
 					.eq("protected.author", user.id)
 					.order("url")
 					.limit(MAX_SIDEBAR_SCRIPTS)
+					.overrideTypes<SidebarScript[], { merge: false }>()
 			: null,
 		user
 			? supabaseServer
@@ -61,14 +77,12 @@ export const load = async ({
 					.not("sender_unread", "is", null)
 			: null
 	])
-	const urls = new Set([
-		...(cached ?? []).map((s) => s.url),
-		...[official, shared, own].flatMap((r) => (r?.data ?? []).map((s) => s.url))
+	const pathOf = (s: SidebarScript) => scriptPath(s.url, s.metadata.categories)
+	const paths = new Set([
+		...(cached ?? []).map(pathOf),
+		...[official, shared, own].flatMap((r) => (r?.data ?? []).map(pathOf))
 	])
-	const scripts = [...urls]
-		.sort((a, b) => a.localeCompare(b))
-		.slice(0, MAX_SIDEBAR_SCRIPTS)
-		.map((url) => ({ url }))
+	const scripts = [...paths].sort((a, b) => a.localeCompare(b)).slice(0, MAX_SIDEBAR_SCRIPTS)
 
 	return {
 		locale: localeFrom(request),
@@ -76,7 +90,7 @@ export const load = async ({
 		expiresAt: session?.expires_at ?? null,
 		profile,
 		sidebarScripts: scripts,
-		authoredScripts: (own?.data ?? []).map((s) => s.url),
+		authoredScripts: (own?.data ?? []).map(pathOf),
 		unreadMessages: unread?.count ?? 0,
 		unreadReports: unreadReports?.count ?? 0,
 		unreadReplies: unreadReplies?.count ?? 0

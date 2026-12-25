@@ -48,6 +48,7 @@
 	const ICON_FOLDER = ""
 	const ICON_FOLDER_OPEN = ""
 	const ICON_TERMINAL = ""
+	const ICON_QUESTS = "󰯂"
 	const ICON_SERVER = ""
 	const ICON_FILE = ""
 
@@ -58,6 +59,7 @@
 
 	function icon(node: RouteNode, depth: number) {
 		if (node.name === "scripts" && depth === 1) return ICON_TERMINAL
+		if (node.name === "quests" && depth === 1) return ICON_QUESTS
 		if (!isDir(depth)) return ICON_FILE
 		return isOpen(node) || isActive(node) ? ICON_FOLDER_OPEN : ICON_FOLDER
 	}

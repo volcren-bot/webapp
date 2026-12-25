@@ -7,7 +7,7 @@
 
 	const { data, children } = $props()
 	const script = $derived(data.script)
-	const base = $derived(`/scripts/${page.params.url}`)
+	const base = $derived(`/${page.params.section}/${page.params.url}`)
 	const tabs = $derived([
 		{ href: base, label: "overview" },
 		...SCRIPT_TABS.map((tab) => ({ href: `${base}/${tab}`, label: tab }))
@@ -16,7 +16,7 @@
 
 <section class="mx-auto my-8 flex w-full max-w-5xl flex-col gap-6">
 	<header class="flex flex-col">
-		<a href="/scripts" class="nv-dim self-start">← scripts</a>
+		<a href="/{page.params.section}" class="nv-dim self-start">← {page.params.section}</a>
 		<h1 class="text-2xl font-bold">{script.title}</h1>
 		<p class="nv-dim">{script.description}</p>
 		<div class="mt-3 flex flex-wrap items-center gap-2 text-sm">

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from "$app/state"
 	import { fmt } from "#lib/format.svelte.js"
 	import { enhance } from "$app/forms"
 	import Head from "#lib/components/Head.svelte"
@@ -72,7 +73,7 @@
 			<div>
 				<dt class="nv-dim flex items-center gap-1"><User class="size-4 shrink-0" /> author</dt>
 				<dd>
-					<a href="/scripts?author={script.authorId}{script.community ? '&community=1' : ''}"
+					<a href="/{page.params.section}?author={script.authorId}{script.community ? '&community=1' : ''}"
 						>{script.author}</a
 					>
 				</dd>

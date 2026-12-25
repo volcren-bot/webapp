@@ -3,6 +3,7 @@ import { message, superValidate } from "sveltekit-superforms"
 import { zod4 } from "sveltekit-superforms/adapters"
 import { scriptSchema } from "#lib/schemas"
 import { isCommunityRole } from "#lib/scripts"
+import { scriptPath } from "#lib/sections"
 import { communityUsage } from "#lib/server/account.server"
 import { authorShare } from "#lib/server/payments.server"
 import { errorRef } from "#lib/server/supabase.server"
@@ -73,6 +74,6 @@ export const actions = {
 		// The script exists with default metadata; the detail page lets the author fix it.
 		if (meta.error) console.error(errorRef("Could not save the script metadata", meta.error))
 
-		redirect(303, `/scripts/${row.data.url}/revisions`)
+		redirect(303, `${scriptPath(row.data.url, categories)}/revisions`)
 	}
 }

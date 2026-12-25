@@ -1,5 +1,6 @@
 import { fail, redirect } from "@sveltejs/kit"
 import { CATEGORIES, TYPES, roleAtLeast, type ScriptCategory, type ScriptType } from "#lib/scripts"
+import { scriptPath, sectionOf } from "#lib/sections"
 import { getPublicScripts, type CachedScript } from "#lib/server/scripts.server"
 import { createLimiter } from "#lib/server/ratelimit.server"
 import { errorRef } from "#lib/server/supabase.server"
@@ -40,10 +41,13 @@ const REDEEM_ERRORS: Record<string, string> = {
 	rate_limited: "Too many failed attempts. Try again in an hour."
 }
 
-export const load = async ({ url, locals: { supabaseServer, user, getProfile } }) => {
+export const load = async ({ url, params: { section }, locals: { supabaseServer, user, getProfile } }) => {
 	const params = url.searchParams
 	const q = params.get("q")?.trim().toLowerCase() ?? ""
-	const categories = CATEGORIES.filter((c) => params.getAll("category").includes(c))
+	const categories =
+		section === "scripts"
+			? CATEGORIES.filter((c) => c !== "quests" && params.getAll("category").includes(c))
+			: []
 	const type = TYPES.find((t) => t === params.get("type"))
 	const wantedAuthors = new Set(params.getAll("author").map((a) => a.toLowerCase()))
 	const queueable = params.get("queueable") === "1"
@@ -95,7 +99,7 @@ export const load = async ({ url, locals: { supabaseServer, user, getProfile } }
 		names.set(s.id, s.author)
 	}
 	for (const r of results) for (const s of r.data ?? []) found.set(s.id, s)
-	const visible = [...found.values()]
+	const visible = [...found.values()].filter((s) => sectionOf(s.metadata.categories) === section)
 
 	// Profiles are private: author names come from get_authors, keyed by script
 	const unnamed = visible.filter((s) => !names.has(s.id)).map((s) => s.id)
@@ -125,6 +129,7 @@ export const load = async ({ url, locals: { supabaseServer, user, getProfile } }
 		.slice(0, MAX_LISTED)
 		.map((s) => ({
 			url: s.url,
+			path: scriptPath(s.url, s.metadata.categories),
 			title: s.title,
 			description: s.description,
 			published: s.published,

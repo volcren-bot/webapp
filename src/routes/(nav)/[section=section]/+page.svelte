@@ -12,6 +12,7 @@
 	import Clock from "@lucide/svelte/icons/clock"
 	import FileCode from "@lucide/svelte/icons/file-code"
 	import { goto } from "$app/navigation"
+	import { page } from "$app/state"
 	import { useKeys } from "#lib/keys.svelte.js"
 	import { CATEGORIES, CATEGORY_ICONS, STAGE_COLORS, TYPES } from "#lib/scripts"
 
@@ -20,6 +21,9 @@
 	// Anyone can write a community script once they accept the terms (the new script page asks for them)
 	const canCreate = $derived(profile != null)
 	const filters = $derived(data.filters)
+	const section = $derived(page.params.section)
+	const heading = $derived(section === "quests" ? "Quests" : "Scripts")
+	const description = $derived(`Browse and manage available ${section}.`)
 
 	// Row highlighted by j/k or the arrow keys; -1 until one is pressed.
 	let selected = $state(-1)
@@ -37,7 +41,7 @@
 
 	const open = (i: number) => {
 		const script = data.scripts[i]
-		if (script) goto(`/scripts/${script.url}`)
+		if (script) goto(script.path)
 	}
 
 	// Moves the highlight, stopping at either end; up with nothing highlighted starts from the bottom.
@@ -58,13 +62,13 @@
 	])
 </script>
 
-<Head title="Scripts" description="Browse and manage available scripts." />
+<Head title={heading} {description} />
 
 <section class="mx-auto my-8 flex w-full max-w-3xl flex-col gap-6">
 	<header class="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between">
 		<div>
-			<h1 class="text-2xl font-bold">Scripts</h1>
-			<p class="nv-dim">Browse and manage available scripts.</p>
+			<h1 class="text-2xl font-bold">{heading}</h1>
+			<p class="nv-dim">{description}</p>
 		</div>
 		{#if canCreate}
 			<a href="/scripts/new" class="btn"><Plus class="size-4 shrink-0" /> new script</a>
@@ -97,12 +101,17 @@
 			<button type="submit" class="btn"><Search class="size-4 shrink-0" /> search</button>
 		</div>
 		<div class="flex flex-wrap items-end gap-3">
-			<MultiSelect
-				name="category"
-				label="category"
-				options={CATEGORIES.map((category) => ({ value: category, label: category }))}
-				selected={filters.categories ?? []}
-			/>
+			{#if section === "scripts"}
+				<MultiSelect
+					name="category"
+					label="category"
+					options={CATEGORIES.filter((category) => category !== "quests").map((category) => ({
+						value: category,
+						label: category
+					}))}
+					selected={filters.categories ?? []}
+				/>
+			{/if}
 			<MultiSelect
 				name="author"
 				label="author"
@@ -164,15 +173,15 @@
 		<small class="text-error-400">{data.error}</small>
 	{:else if !data.scripts.length}
 		<div class="nv-float">
-			<span class="nv-title">scripts</span>
-			<p class="nv-dim">No scripts found.</p>
+			<span class="nv-title">{section}</span>
+			<p class="nv-dim">No {section} found.</p>
 		</div>
 	{:else}
 		<ul bind:this={list} class="flex flex-col gap-3">
 			{#each data.scripts as script, i (script.url)}
 				<li class="@container">
 					<a
-						href="/scripts/{script.url}"
+						href={script.path}
 						aria-current={selected === i ? "true" : undefined}
 						class="flex flex-col gap-1 rounded-md border bg-(--tn-bg-float) px-4 py-3 text-(--tn-fg) hover:border-(--tn-blue) hover:no-underline {selected ===
 						i

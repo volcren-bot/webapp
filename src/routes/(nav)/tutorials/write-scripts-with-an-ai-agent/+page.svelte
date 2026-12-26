@@ -61,8 +61,8 @@
 		</li>
 		<li>Scripts the agent writes are free to run.</li>
 		<li>
-			It can also run official scripts from the store, at their usual price. When one costs credits, the
-			loader asks you to approve it first.
+			It can also run official scripts from the store, at their usual price. When one costs CREDIT, the loader
+			asks you to approve it first.
 		</li>
 		<li>
 			To use the agent from another terminal, register the loader as an MCP server whose command is the

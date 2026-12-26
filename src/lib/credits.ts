@@ -1,6 +1,16 @@
 // 1 CREDIT = 1 EUR = 1,000,000 microcredits, payment amounts are stored in cents (see database/CLAUDE.md)
 export const MICROCREDITS_PER_CENT = 10_000
 export const MICROCREDITS_PER_CREDIT = MICROCREDITS_PER_CENT * 100
+const CREDIT_AMOUNT = /^(-?)(\d{1,9})(?:[.,](\d{1,6}))?$/
+
+export const parseCredits = (text: string) => {
+	const match = CREDIT_AMOUNT.exec(text.trim())
+	if (!match) return null
+	const [, sign, whole, fraction = ""] = match
+	const microcredits = Number(whole) * MICROCREDITS_PER_CREDIT + Number(fraction.padEnd(6, "0"))
+	return sign ? -microcredits : microcredits
+}
+
 export const MIN_TOPUP_CENTS = 500
 export const MAX_TOPUP_CENTS = 50_000
 /** 30 days of 24 hours: the unit script prices and the extra-session fee are quoted in (payments.minutes_per_month). */

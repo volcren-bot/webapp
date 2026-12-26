@@ -1,5 +1,6 @@
 import { fail, type RequestEvent } from "@sveltejs/kit"
 import { errorRef, requireAdmin, supabaseAdmin, type Refusal } from "#lib/server/supabase.server"
+import { parseCredits } from "#lib/credits"
 import { formatCredits, localeFrom, UUID } from "#lib/utils"
 
 export async function findUser(
@@ -31,11 +32,11 @@ export async function adjustCredits({ request, locals }: RequestEvent) {
 	if ("status" in auth) return fail(auth.status, { message: auth.message, adjust: true })
 
 	const data = await request.formData()
-	const amount = Number(data.get("amount"))
+	const amount = parseCredits(String(data.get("credits") ?? ""))
 	const note = String(data.get("note") ?? "").trim()
-	if (!Number.isSafeInteger(amount) || amount === 0) {
+	if (!amount) {
 		return fail(400, {
-			message: "The amount must be a whole number of microcredits other than 0.",
+			message: "Enter the CREDIT as a number other than 0 with at most six decimals.",
 			adjust: true
 		})
 	}

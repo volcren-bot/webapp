@@ -1,17 +1,10 @@
 import { fail, redirect } from "@sveltejs/kit"
 import { findUser, usernames } from "#lib/server/admin.server"
 import { errorRef, requireAdmin, supabaseAdmin } from "#lib/server/supabase.server"
-import { MICROCREDITS_PER_CREDIT } from "#lib/credits"
+import { MICROCREDITS_PER_CREDIT, parseCredits } from "#lib/credits"
 
 const TITLE_MAX = 100
 const BODY_MAX = 4000
-const CREDIT_AMOUNT = /^(\d{1,9})(?:[.,](\d{1,6}))?$/
-
-const microcreditsOf = (text: string) => {
-	const match = CREDIT_AMOUNT.exec(text)
-	if (!match) return null
-	return Number(match[1]) * MICROCREDITS_PER_CREDIT + Number((match[2] ?? "").padEnd(6, "0"))
-}
 
 export const load = async ({ locals }) => {
 	const auth = await requireAdmin(locals)
@@ -45,7 +38,7 @@ export const actions = {
 		const body = String(data.get("body") ?? "").trim()
 		const creditText = String(data.get("credits") ?? "").trim()
 		const conversation = data.get("conversation") === "on"
-		const microcredits = creditText ? microcreditsOf(creditText) : 0
+		const microcredits = creditText ? parseCredits(creditText) : 0
 		const values = { user: String(data.get("user") ?? ""), title, body, credits: creditText, conversation }
 
 		const auth = await requireAdmin(locals)
@@ -55,8 +48,11 @@ export const actions = {
 			return fail(400, { message: `The title needs 1 to ${TITLE_MAX} characters.`, values })
 		if (!body || body.length > BODY_MAX)
 			return fail(400, { message: `The message needs 1 to ${BODY_MAX} characters.`, values })
-		if (microcredits === null)
-			return fail(400, { message: "Enter the CREDIT as a number with at most six decimals.", values })
+		if (microcredits === null || microcredits < 0)
+			return fail(400, {
+				message: "Enter the CREDIT as a positive number with at most six decimals.",
+				values
+			})
 
 		const found = await findUser(values.user.trim())
 		if ("status" in found) return fail(found.status, { message: found.message, values })

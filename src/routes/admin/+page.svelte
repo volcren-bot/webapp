@@ -6,7 +6,6 @@
 	import Clipboard from "@lucide/svelte/icons/clipboard"
 	import ClipboardCheck from "@lucide/svelte/icons/clipboard-check"
 	import { clipboard } from "#lib/clipboard.svelte.js"
-	import { MICROCREDITS_PER_CREDIT } from "#lib/credits"
 	import CreditHistory from "#lib/components/CreditHistory.svelte"
 
 	const { data, form } = $props()
@@ -120,13 +119,9 @@
 			<div class="flex flex-wrap items-end gap-2">
 				<label class="label">
 					<span class="label-text"
-						>microcredits <span class="nv-dim"
-							>negative to remove, {fmt.number(MICROCREDITS_PER_CREDIT)} = {fmt.credits(
-								MICROCREDITS_PER_CREDIT
-							)}</span
-						></span
+						>CREDIT <span class="nv-dim">negative to remove, e.g. 5 or -2.50</span></span
 					>
-					<input class="input" name="amount" type="number" step="1" required />
+					<input class="input" name="credits" autocomplete="off" required />
 				</label>
 				<label class="label grow">
 					<span class="label-text">note</span>

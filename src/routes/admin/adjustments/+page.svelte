@@ -2,7 +2,6 @@
 	import { fmt } from "#lib/format.svelte.js"
 	import Head from "#lib/components/Head.svelte"
 	import { enhance } from "$app/forms"
-	import { MICROCREDITS_PER_CREDIT } from "#lib/credits"
 
 	const { data, form } = $props()
 </script>
@@ -26,14 +25,8 @@
 		<input class="input" name="user" required />
 	</label>
 	<label class="label">
-		<span class="label-text"
-			>amount <span class="nv-dim"
-				>negative to remove, {fmt.number(MICROCREDITS_PER_CREDIT)} = {fmt.credits(
-					MICROCREDITS_PER_CREDIT
-				)}</span
-			></span
-		>
-		<input class="input" name="amount" type="number" step="1" required />
+		<span class="label-text">CREDIT <span class="nv-dim">negative to remove, e.g. 5 or -2.50</span></span>
+		<input class="input" name="credits" autocomplete="off" required />
 	</label>
 	<label class="label">
 		<span class="label-text">note</span>

@@ -100,7 +100,10 @@ export const load = async ({ params, url, locals: { supabaseServer, user, getPro
 			authorBanned: script.author_banned === true
 		},
 		own,
-		canReadCode: own || roleAtLeast(profile?.role, "tester"),
+		canReadCode:
+			own ||
+			(roleAtLeast(profile?.role, "tester") &&
+				!(profile?.role === "scripter" && metadata.type === "premium")),
 		canEdit: own || staff,
 		canDelete: staff
 	}

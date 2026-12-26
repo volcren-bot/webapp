@@ -51,7 +51,9 @@
 					>changes since #{shown.previous}</a
 				>
 			{/if}
-			<a href="/api/scripts/{script.id}/revisions/{shown.revision}/files" data-sveltekit-reload>download</a>
+			<a href="/api/scripts/{script.id}/revisions/{shown.revision}/files" class="btn" data-sveltekit-reload
+				>download</a
+			>
 			<span class="nv-dim ml-auto">{fmt.dateTime(shown.createdAt)}</span>
 		</div>
 

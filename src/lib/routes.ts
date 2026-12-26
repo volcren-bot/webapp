@@ -11,7 +11,7 @@ export type RouteNode = {
 
 type Viewer = { member: boolean; contributor: boolean; admin: boolean; scripts: string[]; authored: string[] }
 
-export const SCRIPT_TABS = ["revisions", "settings", "sharing", "feedback"] as const
+export const SCRIPT_TABS = ["code", "revisions", "settings", "sharing", "feedback"] as const
 
 const SECTION_PARAM = "[section=section]"
 

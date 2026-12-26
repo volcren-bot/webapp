@@ -69,6 +69,8 @@ export const changelogProblem = (changelog: string | null) =>
 
 export const MANIFEST_FILE = "manifest.json"
 
+export const manifestText = (manifest: Json) => JSON.stringify(manifest, null, "\t") + "\n"
+
 export const revisionFolder = (scriptId: string, revision: number) =>
 	`${scriptId}/${String(revision).padStart(9, "0")}`
 const MANIFEST_KEYS = [

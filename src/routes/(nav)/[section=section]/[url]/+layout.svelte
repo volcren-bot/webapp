@@ -10,7 +10,10 @@
 	const base = $derived(`/${page.params.section}/${page.params.url}`)
 	const tabs = $derived([
 		{ href: base, label: "overview" },
-		...SCRIPT_TABS.map((tab) => ({ href: `${base}/${tab}`, label: tab }))
+		...(data.canEdit ? SCRIPT_TABS : (["code"] as const)).map((tab) => ({
+			href: `${base}/${tab}`,
+			label: tab
+		}))
 	])
 </script>
 
@@ -40,7 +43,7 @@
 		</div>
 	</header>
 
-	{#if data.canEdit}
+	{#if data.canReadCode}
 		<nav class="nv-bufferline nv-tabs" aria-label="Script">
 			{#each tabs as tab (tab.href)}
 				{@const active = page.url.pathname === tab.href}

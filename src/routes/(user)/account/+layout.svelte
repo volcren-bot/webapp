@@ -7,6 +7,7 @@
 
 	const tabs = $derived([
 		{ href: "/account", label: "overview" },
+		{ href: "/account/invoices", label: "invoices" },
 		...(profile.role === "contributor" ? [{ href: "/account/scripter", label: "scripter" }] : []),
 		...(profile.role !== "user" && !profile.banned_at
 			? [{ href: "/account/webhooks", label: "webhooks" }]
@@ -27,7 +28,9 @@
 
 	<nav class="nv-bufferline nv-tabs" aria-label="Account">
 		{#each tabs as tab (tab.href)}
-			{@const active = page.url.pathname === tab.href}
+			{@const active =
+				page.url.pathname === tab.href ||
+				(tab.href !== "/account" && page.url.pathname.startsWith(`${tab.href}/`))}
 			<a href={tab.href} class="nv-tab" class:active aria-current={active ? "page" : undefined}>{tab.label}</a
 			>
 		{/each}

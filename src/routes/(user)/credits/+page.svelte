@@ -118,6 +118,9 @@
 							<span class="nv-dim">·</span>
 							{#if payment.status === "pending"}
 								<a href="/credits/{payment.id}">pay</a>
+							{:else if payment.status === "paid"}
+								paid <span class="nv-dim">·</span>
+								<a href="/account/invoices/{payment.id}">receipt</a>
 							{:else}
 								{payment.status}
 							{/if}
@@ -125,6 +128,7 @@
 					</li>
 				{/each}
 			</ul>
+			<p class="mt-3"><a href="/account/invoices">all invoices</a></p>
 		</section>
 	{/if}
 </section>

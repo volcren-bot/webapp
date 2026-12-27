@@ -8,6 +8,8 @@
 
 	type Eip1193 = { request(args: { method: string; params?: unknown[] }): Promise<unknown> }
 
+	const LATE_PAYMENT_SECONDS = 600
+
 	const { data, form } = $props()
 
 	const payment = $derived(data.payment)
@@ -23,10 +25,11 @@
 
 	// Counts down from the seconds Bitcart reported at load time
 	const deadline = $derived(Date.now() + (invoice?.secondsLeft ?? 0) * 1000)
-	const secondsLeft = $derived(Math.max(0, Math.round((deadline - now) / 1000)))
+	const secondsOpen = $derived(Math.max(0, Math.round((deadline - now) / 1000)))
+	const secondsToPay = $derived(Math.max(0, secondsOpen - LATE_PAYMENT_SECONDS))
 	const method = $derived(invoice?.methods[selected])
 
-	const pending = $derived(payment.status === "pending" && secondsLeft > 0)
+	const pending = $derived(payment.status === "pending" && secondsOpen > 0)
 	const confirming = $derived(payment.status === "confirming")
 
 	onMount(() => {
@@ -120,6 +123,15 @@
 			<span class="nv-title">{payment.status === "invalid" ? "invalid" : "expired"}</span>
 			<p class="nv-dim">
 				This invoice can no longer be paid. If you already sent a payment, contact support.
+			</p>
+			<a class="btn" href="/credits">new payment</a>
+		</section>
+	{:else if secondsToPay === 0}
+		<section class="nv-float flex flex-col items-start gap-3">
+			<span class="nv-title">time's up</span>
+			<p class="nv-dim">
+				Don't send a payment to this invoice anymore. If you already sent it, keep this page open: we're still
+				checking for it, and it updates by itself once the payment is detected.
 			</p>
 			<a class="btn" href="/credits">new payment</a>
 		</section>
@@ -231,7 +243,7 @@
 			{/if}
 
 			<p class="nv-dim">
-				Send exactly this amount. Expires in <span class="text-(--tn-fg)">{clock(secondsLeft)}</span>. This
+				Send exactly this amount. Expires in <span class="text-(--tn-fg)">{clock(secondsToPay)}</span>. This
 				page updates by itself once the payment is detected.
 			</p>
 		</section>

@@ -2,10 +2,41 @@ import { fail, redirect, type RequestEvent } from "@sveltejs/kit"
 import { markStale } from "#lib/server/scripts.server"
 import { adjustCredits, findUser, usernames } from "#lib/server/admin.server"
 import { creditHistory, historyCursor } from "#lib/server/history.server"
-import { errorRef, requireAdmin, supabaseAdmin } from "#lib/server/supabase.server"
+import { errorRef, refError, requireAdmin, supabaseAdmin } from "#lib/server/supabase.server"
 import { UUID } from "#lib/utils"
 
 const HISTORY_PAGE = 100
+const MAX_INVOICES = 100
+
+async function findInspected(search: string) {
+	const admin = supabaseAdmin()
+	const profile = (column: "id" | "username", value: string) =>
+		admin
+			.schema("profiles")
+			.from("profiles")
+			.select("id, username, avatar, role, banned_at, created_at")
+			.eq(column, value)
+			.maybeSingle()
+
+	const isUuid = UUID.test(search)
+	const { data: found, error: profileError } = await profile(isUuid ? "id" : "username", search)
+	if (profileError) refError(500, "Could not search users", profileError)
+	if (found) return found
+
+	const { data: payment, error: paymentError } = await admin
+		.schema("payments")
+		.from("payments")
+		.select("user_id")
+		.eq(isUuid ? "id" : "provider_id", search)
+		.limit(1)
+		.maybeSingle()
+	if (paymentError) refError(500, "Could not search invoices", paymentError)
+	if (!payment) return null
+
+	const { data: payer, error: payerError } = await profile("id", payment.user_id)
+	if (payerError) refError(500, "Could not load the user of the invoice", payerError)
+	return payer
+}
 
 export const load = async ({ url, locals }) => {
 	const auth = await requireAdmin(locals)
@@ -31,19 +62,13 @@ export const load = async ({ url, locals }) => {
 		[...(logins ?? []), ...(bans ?? [])].flatMap((row) => [row.admin_id, row.user_id])
 	)
 
-	// A user to inspect: a UUID, or an exact username
 	const search = (url.searchParams.get("user") ?? "").trim().slice(0, 64)
 	let inspected = null
 	if (search) {
-		const { data: found } = await admin
-			.schema("profiles")
-			.from("profiles")
-			.select("id, username, avatar, role, banned_at, created_at")
-			.eq(UUID.test(search) ? "id" : "username", search)
-			.maybeSingle()
+		const found = await findInspected(search)
 		if (found) {
 			const before = historyCursor(url.searchParams.get("before"))
-			const [{ data: account }, { data: auth }, { count: referrals }, history] = await Promise.all([
+			const [{ data: account }, { data: auth }, { count: referrals }, invoices, history] = await Promise.all([
 				admin
 					.schema("payments")
 					.from("accounts")
@@ -56,8 +81,16 @@ export const load = async ({ url, locals }) => {
 					.from("referrals")
 					.select("id", { count: "exact", head: true })
 					.eq("referrer", found.id),
+				admin
+					.schema("payments")
+					.from("payments")
+					.select("id, provider_id, status, amount, microcredits, created_at, paid_at", { count: "exact" })
+					.eq("user_id", found.id)
+					.order("created_at", { ascending: false })
+					.limit(MAX_INVOICES),
 				creditHistory(admin, found.id, { limit: HISTORY_PAGE, before, granters: true })
 			])
+			if (invoices.error) refError(500, "Could not load the invoices", invoices.error)
 			inspected = {
 				...found,
 				microcredits: account?.microcredits ?? 0,
@@ -65,6 +98,8 @@ export const load = async ({ url, locals }) => {
 				earnings: account?.earnings ?? 0,
 				referrals: referrals ?? 0,
 				email: auth.user?.email ?? null,
+				invoices: invoices.data,
+				invoiceCount: invoices.count ?? invoices.data.length,
 				history: history.lines,
 				historyFrom: before,
 				historyMore: history.more

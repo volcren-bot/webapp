@@ -16,8 +16,6 @@ export interface BitcartPaymentMethod {
 	amount: string
 	/** What is still owed after partial payments, in the same unit as amount. */
 	due: string
-	/** Decimal places of the coin or token: 18 for ETH and DAI. */
-	divisibility: number
 	/** The token contract, or null for the chain's own coin. */
 	contract: string | null
 	/** EVM chain from the ethereum: URI, e.g. 1 for mainnet; absent for other coins. */
@@ -70,6 +68,7 @@ export class BitcartError extends Error {
 export function createInvoice(opts: {
 	cents: number
 	orderId: string
+	userId: string
 	notificationUrl: string
 	redirectUrl: string
 }) {
@@ -80,6 +79,7 @@ export function createInvoice(opts: {
 			price: opts.cents / 100,
 			currency: "EUR",
 			order_id: opts.orderId,
+			metadata: { user_id: opts.userId },
 			notification_url: opts.notificationUrl,
 			redirect_url: opts.redirectUrl
 		})

@@ -61,6 +61,8 @@ Every script running at once on an account past the oldest pays `payments.config
 
 `/admin/payments` and `/admin/referrals` read their totals from `payments.payment_summary` and `payments.referral_summary`, whose row without a month or referrer is the total over all the others (see the database notes), so the page never adds up people who appear in several rows. Rows of deleted accounts show the account's id instead of a name.
 
+`/admin` also finds the user behind an invoice, by Bitcart's invoice id or by our payment id (Bitcart's `order_id`). New invoices carry the user's id in Bitcart's metadata, so its admin finds them with `metadata.user_id:<uuid>`. Anyone holding an invoice's id can read its metadata without signing in, so never put a name or email there.
+
 `/admin/ratings` lists every script, hidden ones included, with its average from `feedback.script_scores`.
 
 ## Messages
@@ -102,7 +104,7 @@ Both revision publish paths run `publish_version` on the server for this: the br
 
 Credits are bought in EUR through Bitcart (`src/lib/server/bitcart.server.ts`); the payment page (`/credits/[id]`) lists the invoice's methods except lightning and shows each amount in the method's `symbol`, since a token's `currency` is its chain ("eth" for DAI). DAI comes first and is selected on load (`DEFAULT_SYMBOL`), because a stablecoin doesn't move in value between invoice and payment. Which coins are offered is the store's wallets in the Bitcart admin.
 
-Bitcart matches ETH and token payments only by the sender, so for those methods (`wallet.sender_address_required`) the page hides the pay-to address until the customer sets theirs: the `sender` action checks the payment is theirs and pending, then registers the address once with `PATCH /invoices/{id}/details`. The "pay with browser wallet" button uses an EIP-1193 wallet (`window.ethereum`: MetaMask, Rabby and the like): it connects, registers the account as the sender if none is set (or refuses a different account), switches to the invoice's chain and sends the transaction the load built server-side, a plain transfer of `due` for ETH or an ERC-20 `transfer` for a token.
+Bitcart matches ETH and token payments only by the sender, so for those methods (`wallet.sender_address_required`) the page hides the pay-to address until the customer sets theirs: the `sender` action checks the payment is theirs and pending, then registers the address once with `PATCH /invoices/{id}/details`. The "pay with browser wallet" button uses an EIP-1193 wallet (`window.ethereum`: MetaMask, Rabby and the like): it connects, registers the account as the sender if none is set (or refuses a different account), switches to the invoice's chain and sends the transaction the load built server-side, a plain transfer of `due` for ETH or an ERC-20 `transfer` for DAI. Bitcart's `divisibility` is the precision it rounds amounts to (8), not the coin's decimals, so the load counts both in 18 decimals and offers no button for any other token.
 
 ## Script pages
 

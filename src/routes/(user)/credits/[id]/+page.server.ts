@@ -17,6 +17,8 @@ const DEFAULT_SYMBOL = "DAI"
 const EVM_ADDRESS = /^0x[0-9a-fA-F]{40}$/
 // ERC-20 transfer(address,uint256)
 const TRANSFER_SELECTOR = "a9059cbb"
+const DAI_CONTRACT = "0x6b175474e89094c44da98b954eedeac495271d0f"
+const EVM_DECIMALS = 18
 
 function qrCode(uri: string) {
 	let qr = qrCodes.get(uri)
@@ -48,11 +50,11 @@ function walletTransaction(method: BitcartPaymentMethod) {
 		!EVM_ADDRESS.test(method.payment_address)
 	)
 		return null
-	const units = toUnits(method.due, method.divisibility)
+	const units = toUnits(method.due, EVM_DECIMALS)
 	if (!units) return null
 	const chainId = `0x${method.chain_id.toString(16)}`
 	if (!method.contract) return { chainId, to: method.payment_address, value: `0x${units.toString(16)}` }
-	if (!EVM_ADDRESS.test(method.contract)) return null
+	if (method.contract.toLowerCase() !== DAI_CONTRACT) return null
 	const data = `0x${TRANSFER_SELECTOR}${word(method.payment_address.slice(2).toLowerCase())}${word(units.toString(16))}`
 	return { chainId, to: method.contract, value: "0x0", data }
 }

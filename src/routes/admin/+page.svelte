@@ -51,7 +51,7 @@
 <form class="nv-float flex flex-col gap-3" method="GET">
 	<span class="nv-title">find user</span>
 	<label class="label">
-		<span class="label-text">username or UUID</span>
+		<span class="label-text">username, UUID or invoice ID</span>
 		<input
 			class="input"
 			name="user"
@@ -172,6 +172,56 @@
 			</form>
 		{/if}
 	</section>
+	<section class="nv-float flex flex-col gap-3" id="invoices">
+		<span class="nv-title">invoices</span>
+		{#if u.invoices.length}
+			<table class="nv-table text-sm">
+				<thead>
+					<tr>
+						<th>Created</th>
+						<th>Status</th>
+						<th>Amount</th>
+						<th>CREDIT</th>
+						<th>Paid</th>
+						<th>Invoice ID</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each u.invoices as row (row.id)}
+						<tr class={{ "font-bold": data.search === row.provider_id || data.search === row.id }}>
+							<td data-label="Created">{fmt.dateTime(row.created_at)}</td>
+							<td data-label="Status">{row.status}</td>
+							<td data-label="Amount" class="whitespace-nowrap">{fmt.eur(row.amount, true)}</td>
+							<td data-label="CREDIT" class="whitespace-nowrap">{fmt.credits(row.microcredits)}</td>
+							<td data-label="Paid">{row.paid_at ? fmt.dateTime(row.paid_at) : "no"}</td>
+							<td data-label="Invoice ID">
+								<span class="break-all">{row.provider_id}</span>
+								<button
+									type="button"
+									class="btn p-1"
+									title="copy the invoice ID"
+									onclick={() => clip.copy(row.provider_id)}
+								>
+									{#if clip.copied === row.provider_id}
+										<ClipboardCheck class="size-3.5" />
+									{:else}
+										<Clipboard class="size-3.5" />
+									{/if}
+								</button>
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+			{#if u.invoiceCount > u.invoices.length}
+				<small class="nv-dim">
+					The newest {fmt.number(u.invoices.length)} of {fmt.number(u.invoiceCount)}.
+				</small>
+			{/if}
+		{:else}
+			<p class="nv-dim">No invoices yet.</p>
+		{/if}
+	</section>
 	<section class="nv-float flex flex-col gap-2" id="history">
 		<span class="nv-title">balance history</span>
 		{#if u.history.length}
@@ -192,7 +242,7 @@
 		</div>
 	</section>
 {:else if data.search}
-	<small class="text-error-400">No user matches "{data.search}".</small>
+	<small class="text-error-400">No user or invoice matches "{data.search}".</small>
 {/if}
 
 {#if data.bans.length}

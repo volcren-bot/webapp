@@ -80,6 +80,7 @@ export const actions = {
 			invoice = await createInvoice({
 				cents,
 				orderId: paymentId,
+				userId: user.id,
 				notificationUrl: `${origin}/api/bitcart`,
 				redirectUrl: `${origin}/credits/${paymentId}`
 			})

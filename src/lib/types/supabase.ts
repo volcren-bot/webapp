@@ -1251,11 +1251,6 @@ export type Database = {
 				Args: { provider: string; user_id: string }
 				Returns: string
 			}
-			get_roles_enum: { Args: Record<PropertyKey, never>; Returns: string[] }
-			get_user_id: {
-				Args: { provider: string; provider_id: string }
-				Returns: string
-			}
 			has_accepted_terms: { Args: { user_id: string }; Returns: boolean }
 			is_banned: { Args: { user_id: string }; Returns: boolean }
 			is_role:
@@ -1330,28 +1325,6 @@ export type Database = {
 	}
 	scripts: {
 		Tables: {
-			bundles: {
-				Row: {
-					author: string
-					id: string
-					name: string
-					scripts: string[]
-				}
-				ComputedFields: never
-				Insert: {
-					author?: string
-					id?: string
-					name: string
-					scripts: string[]
-				}
-				Update: {
-					author?: string
-					id?: string
-					name?: string
-					scripts?: string[]
-				}
-				Relationships: []
-			}
 			config: {
 				Row: {
 					id: boolean
@@ -1845,7 +1818,6 @@ export type Database = {
 					used_bytes: number
 				}[]
 			}
-			get_revision: { Args: { script_id: string }; Returns: number }
 			has_grant: {
 				Args: { script_id: string; user_id: string }
 				Returns: boolean
@@ -1872,14 +1844,6 @@ export type Database = {
 				}
 				Returns: boolean
 			}
-			is_premium: { Args: { script_id: string }; Returns: boolean }
-			is_stage: {
-				Args: {
-					script_id: string
-					target_stage: Database["scripts"]["Enums"]["stage"]
-				}
-				Returns: boolean
-			}
 			list_grantees: {
 				Args: { p_script: string }
 				Returns: {
@@ -1901,20 +1865,6 @@ export type Database = {
 					id: string
 					revision: number
 				}[]
-			}
-			max_stage: {
-				Args: {
-					script_id: string
-					target_stage: Database["scripts"]["Enums"]["stage"]
-				}
-				Returns: boolean
-			}
-			min_stage: {
-				Args: {
-					script_id: string
-					target_stage: Database["scripts"]["Enums"]["stage"]
-				}
-				Returns: boolean
 			}
 			publish_version: {
 				Args: { revision: number; script_id: string }
@@ -2192,59 +2142,9 @@ export type Database = {
 				}
 				Relationships: []
 			}
-			website: {
-				Row: {
-					downloads: string[]
-					id: string
-					total: number | null
-				}
-				ComputedFields: never
-				Insert: {
-					downloads?: string[]
-					id: string
-					total?: never
-				}
-				Update: {
-					downloads?: string[]
-					id?: string
-					total?: never
-				}
-				Relationships: []
-			}
-			website_monthly: {
-				Row: {
-					date: string
-					downloads: string[]
-					id: string
-					total: number | null
-				}
-				ComputedFields: never
-				Insert: {
-					date?: string
-					downloads?: string[]
-					id: string
-					total?: never
-				}
-				Update: {
-					date?: string
-					downloads?: string[]
-					id?: string
-					total?: never
-				}
-				Relationships: []
-			}
 		}
 		Views: {
-			totals: {
-				Row: {
-					experience: number | null
-					gold: number | null
-					levels: number | null
-					runtime: number | null
-				}
-				ComputedFields: never
-				Relationships: []
-			}
+			[_ in never]: never
 		}
 		Functions: {
 			can_manage: { Args: { script_id: string }; Returns: boolean }
@@ -2285,7 +2185,6 @@ export type Database = {
 				}
 				Returns: undefined
 			}
-			online_count: { Args: Record<PropertyKey, never>; Returns: number }
 			online_per_script: {
 				Args: Record<PropertyKey, never>
 				Returns: {

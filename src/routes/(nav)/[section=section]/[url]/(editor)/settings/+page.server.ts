@@ -136,26 +136,11 @@ async function deleteScript(id: string) {
 		stats.from("values").delete().eq("id", id),
 		stats.from("values_custom").delete().eq("id", id),
 		stats.from("limits").delete().eq("id", id),
-		stats.from("limits_custom").delete().eq("id", id),
-		stats.from("website").delete().eq("id", id),
-		stats.from("website_monthly").delete().eq("id", id)
+		stats.from("limits_custom").delete().eq("id", id)
 	])
 	for (const { error: err } of results) if (err) throw err
 
 	const scripts = admin.schema("scripts")
-	const { data: bundles, error: bundleErr } = await scripts
-		.from("bundles")
-		.select("id, scripts")
-		.contains("scripts", [id])
-	if (bundleErr) throw bundleErr
-	for (const bundle of bundles) {
-		const { error: err } = await scripts
-			.from("bundles")
-			.update({ scripts: bundle.scripts.filter((s) => s !== id) })
-			.eq("id", bundle.id)
-		if (err) throw err
-	}
-
 	for (const table of ["versions", "metadata", "protected"] as const) {
 		const { error: err } = await scripts.from(table).delete().eq("id", id)
 		if (err) throw err

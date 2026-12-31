@@ -37,10 +37,10 @@
 		<p class="nv-dim">No scores yet.</p>
 	{/if}
 	<p>
-		<a href="/reports/bugs?script={script.id}&target=script">
+		<a href="/reports/bugs?script={script.id}&target=script&involves=all">
 			{fmt.number(data.bugs)} open bug report{data.bugs === 1 ? "" : "s"}</a
 		>,
-		<a href="/reports/features?script={script.id}&target=script">
+		<a href="/reports/features?script={script.id}&target=script&involves=all">
 			{fmt.number(data.features)} open feature request{data.features === 1 ? "" : "s"}</a
 		>
 		{#if data.total > data.bugs + data.features}

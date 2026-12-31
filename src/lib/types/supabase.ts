@@ -85,9 +85,10 @@ export type Database = {
 					user_id: string
 					can_manage_report: boolean | null
 					can_view_report: boolean | null
+					is_involved: boolean | null
 					report_watchers: string[] | null
 				}
-				ComputedFields: "can_manage_report" | "can_view_report" | "report_watchers"
+				ComputedFields: "can_manage_report" | "can_view_report" | "is_involved" | "report_watchers"
 				Insert: {
 					agent_log?: string | null
 					assigned_to?: string | null
@@ -202,6 +203,15 @@ export type Database = {
 				Returns: string
 			}
 			is_answered: { Args: { p_report: string }; Returns: boolean }
+			is_involved: {
+				Args: {
+					r: Omit<
+						Database["feedback"]["Tables"]["reports"]["Row"],
+						Database["feedback"]["Tables"]["reports"]["ComputedFields"]
+					>
+				}
+				Returns: boolean
+			}
 			list_messages: {
 				Args: { p_report: string }
 				Returns: {
@@ -217,6 +227,7 @@ export type Database = {
 			list_reports: {
 				Args: {
 					p_id?: string
+					p_involved?: boolean
 					p_kind?: Database["feedback"]["Enums"]["report_kind"]
 					p_script?: string
 					p_search?: string
@@ -270,6 +281,10 @@ export type Database = {
 			post_message: {
 				Args: { p_body: string; p_report: string }
 				Returns: number
+			}
+			read_reports: {
+				Args: { p_reports: string[]; p_up_to: number }
+				Returns: undefined
 			}
 			recent_session: {
 				Args: { p_session: string; p_user: string }

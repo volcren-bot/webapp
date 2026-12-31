@@ -50,6 +50,15 @@ export const TARGET_LABELS: Record<ReportTarget, string> = {
 	website: "website"
 }
 
+export const INVOLVEMENTS = ["me", "others", "all"] as const
+export type Involvement = (typeof INVOLVEMENTS)[number]
+
+export const INVOLVEMENT_LABELS: Record<Involvement, string> = {
+	me: "involving me",
+	others: "not involving me",
+	all: "everything"
+}
+
 const isOneOf =
 	<T extends string>(values: readonly T[]) =>
 	(value: unknown): value is T =>
@@ -58,6 +67,12 @@ const isOneOf =
 export const isReportStatus = isOneOf(REPORT_STATUSES)
 export const isReportKind = isOneOf(REPORT_KINDS)
 export const isReportTarget = isOneOf(REPORT_TARGETS)
+const isInvolvement = isOneOf(INVOLVEMENTS)
+
+export function involvementFrom(params: URLSearchParams): Involvement {
+	const value = params.get("involves")
+	return isInvolvement(value) ? value : "me"
+}
 
 /** What a report is about: its script's title for a script report, the target otherwise. */
 export const reportSubject = (report: { target: ReportTarget; script_title: string | null }) =>

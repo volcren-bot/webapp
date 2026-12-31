@@ -1,7 +1,9 @@
 import { fail, redirect } from "@sveltejs/kit"
 import {
+	involvementFrom,
 	isReportStatus,
 	isReportTarget,
+	type Involvement,
 	type ReportKind,
 	type ReportStatus,
 	type ReportTarget
@@ -11,6 +13,7 @@ import { UUID } from "#lib/utils"
 
 const MAX_DESCRIPTION = 2000
 const MAX_SEARCH = 100
+export const INVOLVED: Record<Involvement, boolean | undefined> = { me: true, others: false, all: undefined }
 const DEFAULT_STATUSES: ReportStatus[] = ["open", "in_progress"]
 
 /** Row level security decides what the viewer sees: their own reports, those on their scripts, those assigned to them, or everything for tester+. */
@@ -23,6 +26,7 @@ export async function listReports(url: URL, { user, supabaseServer }: App.Locals
 	const targets = [...new Set(params.getAll("target").filter(isReportTarget))]
 	const chosenStatuses = [...new Set(params.getAll("status").filter(isReportStatus))]
 	const statuses = chosenStatuses.length ? chosenStatuses : DEFAULT_STATUSES
+	const involves = involvementFrom(params)
 	const q = (params.get("q") ?? "").trim().slice(0, MAX_SEARCH)
 
 	const { data, error: err } = await supabaseServer.schema("feedback").rpc("list_reports", {
@@ -30,13 +34,14 @@ export async function listReports(url: URL, { user, supabaseServer }: App.Locals
 		p_kind: kind,
 		p_targets: targets.length ? targets : undefined,
 		p_statuses: statuses,
-		p_search: q || undefined
+		p_search: q || undefined,
+		p_involved: INVOLVED[involves]
 	})
 	if (err) errorRef("Could not list the reports", err)
 
 	return {
 		reports: data ?? [],
-		filter: { script, targets, statuses, q },
+		filter: { script, targets, statuses, involves, q },
 		scriptTitle: data?.find((r) => r.script_id === script)?.script_title ?? null
 	}
 }

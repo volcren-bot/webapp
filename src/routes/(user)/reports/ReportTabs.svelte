@@ -5,10 +5,15 @@
 	const { active, search = "" }: { active: ReportKind | "unread"; search?: string } = $props()
 
 	const unread = $derived(page.data.unreadReports)
+	const involves = $derived(page.url.searchParams.get("involves"))
 	const tabs = $derived([
 		{ id: "feature", href: KIND_PATHS.feature + search, label: "feature requests" },
 		{ id: "bug", href: KIND_PATHS.bug + search, label: "bug reports" },
-		{ id: "unread", href: "/reports/unread", label: unread ? `unread (${unread})` : "unread" }
+		{
+			id: "unread",
+			href: `/reports/unread${involves ? `?${new URLSearchParams({ involves })}` : ""}`,
+			label: unread ? `unread (${unread})` : "unread"
+		}
 	])
 </script>
 

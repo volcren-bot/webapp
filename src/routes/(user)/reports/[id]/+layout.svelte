@@ -50,8 +50,7 @@
 		</div>
 		<span class="text-sm"
 			><span style="color: {STATUS_COLORS[report.status]}">{STATUS_LABELS[report.status]}</span
-			>{#if report.status_by}
-				by <b>{report.status_by}</b>{/if}</span
+			>{#if report.status_by}<span class="ml-1">by <b>{report.status_by}</b></span>{/if}</span
 		>
 	</header>
 

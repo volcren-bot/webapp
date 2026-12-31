@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Head from "#lib/components/Head.svelte"
 	import MultiSelect from "#lib/components/MultiSelect.svelte"
+	import InvolvementSelect from "./InvolvementSelect.svelte"
 	import ReportRows from "./ReportRows.svelte"
 	import ReportTabs from "./ReportTabs.svelte"
 	import {
@@ -11,6 +12,7 @@
 		STATUS_COLORS,
 		STATUS_LABELS,
 		TARGET_LABELS,
+		type Involvement,
 		type ReportKind
 	} from "#lib/feedback"
 	import { page } from "$app/state"
@@ -18,6 +20,12 @@
 	import type { PageData } from "./bugs/$types"
 
 	const { data, kind }: { data: PageData; kind: ReportKind } = $props()
+
+	const SHOWN: Record<Involvement, string> = {
+		me: "Yours, those on your scripts and those assigned to you.",
+		others: "Those that aren't yours, on your scripts or assigned to you.",
+		all: "Every report you can see."
+	}
 
 	let search = $state<HTMLInputElement>()
 </script>
@@ -32,7 +40,7 @@
 	<header class="flex flex-col gap-1">
 		<h1 class="text-2xl font-bold">Reports</h1>
 		<p class="nv-dim">
-			Yours, those on your scripts and those assigned to you.
+			{SHOWN[data.filter.involves]}
 			{#if data.filter.script}
 				Showing <b class="text-(--tn-fg)">{data.scriptTitle ?? "one script"}</b> only,
 				<a href={withParam(page.url, "script", null)}>show all</a>.
@@ -67,6 +75,7 @@
 				placeholder="description, script or user"
 			/>
 		</label>
+		<InvolvementSelect selected={data.filter.involves} />
 		<MultiSelect
 			name="target"
 			label="about"

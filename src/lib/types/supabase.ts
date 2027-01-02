@@ -1087,6 +1087,7 @@ export type Database = {
 				Args: { p_script: string; p_user: string }
 				Returns: {
 					fee: number
+					injector: string
 					price: number
 					rank: number
 					required: number
@@ -1102,6 +1103,7 @@ export type Database = {
 					fee: number
 					files: string[]
 					injector: string
+					price: number
 					rank: number
 					revision: number
 					session_id: string
@@ -1776,10 +1778,6 @@ export type Database = {
 			[_ in never]: never
 		}
 		Functions: {
-			accessible: {
-				Args: { accesser_id: string; script_ids: string[] }
-				Returns: string[]
-			}
 			author_banned: {
 				Args: {
 					s: Omit<
@@ -1916,6 +1914,32 @@ export type Database = {
 			storage_used: {
 				Args: { author_id: string; reserve_pending?: boolean }
 				Returns: number
+			}
+			store_page: {
+				Args: {
+					p_community: boolean
+					p_limit: number
+					p_offset: number
+					p_user: string
+				}
+				Returns: {
+					author: string
+					can_access: boolean
+					categories: Database["scripts"]["Enums"]["category"][]
+					community: boolean
+					description: string
+					granted: boolean
+					id: string
+					online: number
+					price: number
+					queueable: boolean
+					revision: number
+					stage: Database["scripts"]["Enums"]["stage"]
+					title: string
+					type: Database["scripts"]["Enums"]["type"]
+					updated_at: string
+					url: string
+				}[]
 			}
 			use_deploy_token: {
 				Args: { p_script: string; p_token_hash: string }
@@ -2199,13 +2223,6 @@ export type Database = {
 					user_id: string
 				}
 				Returns: undefined
-			}
-			online_per_script: {
-				Args: Record<PropertyKey, never>
-				Returns: {
-					script_id: string
-					users: number
-				}[]
 			}
 			report_session: {
 				Args: {
